@@ -187,6 +187,13 @@
 .method private drawBattery(Landroid/graphics/Canvas;Llocal/c17/groupedheader/PanelGroups$Frame;)V
     .registers 26
 
+    sget-boolean v1, Llocal/c17/groupedheader/PanelGroups;->hostBattery:Z
+
+    if-nez v1, :cond_draw_battery
+
+    return-void
+
+    :cond_draw_battery
     move-object/from16 v0, p0
 
     move-object/from16 v9, p2

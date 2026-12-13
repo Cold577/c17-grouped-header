@@ -2258,6 +2258,14 @@
     return-void
 .end method
 
+.method public static setBatteryHost(Z)V
+    .registers 1
+
+    invoke-static {p0}, Llocal/c17/groupedheader/PanelGroups;->setBatteryHost(Z)V
+
+    return-void
+.end method
+
 .method public static setIconOptions(Ljava/lang/String;)V
     .registers 1
 

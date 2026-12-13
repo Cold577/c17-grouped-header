@@ -24,6 +24,8 @@
 
 .field private static final WHITE:Landroid/graphics/PorterDuffColorFilter;
 
+.field private static volatile hostBattery:Z
+
 .field private static volatile insetDp:I
 
 .field private static volatile slotOneCarrier:Ljava/lang/String;
@@ -913,6 +915,29 @@
 
     if-eqz v1, :cond_status
 
+    sget-boolean v2, Llocal/c17/groupedheader/PanelGroups;->hostBattery:Z
+
+    if-eqz v2, :cond_hide_status
+
+    instance-of v2, v1, Landroid/view/ViewGroup;
+
+    if-nez v2, :cond_hide_status
+
+    const-string v2, "batteryRemainingIcon"
+
+    invoke-static {v1, v2}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
+
+    move-result-object v2
+
+    if-eqz v2, :cond_hide_status
+
+    check-cast v1, Landroid/view/ViewGroup;
+
+    invoke-direct {p0, v1, v2}, Llocal/c17/groupedheader/PanelGroups;->hideNativeIconsExcept(Landroid/view/ViewGroup;Landroid/view/View;)V
+
+    goto :cond_status
+
+    :cond_hide_status
     iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups;->wantedOpacity:Ljava/util/Map;
 
     invoke-static {v0}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
@@ -1004,6 +1029,73 @@
     invoke-interface {v2, v1, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
     :cond_parent_done
+    return-void
+.end method
+
+.method private hideNativeIconsExcept(Landroid/view/ViewGroup;Landroid/view/View;)V
+    .registers 8
+
+    if-eqz p1, :cond_30
+
+    if-eqz p2, :cond_30
+
+    const/4 v0, 0x0
+
+    const/high16 v5, 0x3f800000    # 1.0f
+
+    :goto_5
+    invoke-virtual {p1}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v1
+
+    if-ge v0, v1, :cond_30
+
+    invoke-virtual {p1, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, v1, p2}, Llocal/c17/groupedheader/PanelGroups;->isAncestorOf(Landroid/view/View;Landroid/view/View;)Z
+
+    move-result v2
+
+    if-eqz v2, :cond_hide_child
+
+    iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups;->wantedOpacity:Ljava/util/Map;
+
+    invoke-static {v5}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+
+    move-result-object v3
+
+    invoke-interface {v2, v1, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    instance-of v2, v1, Landroid/view/ViewGroup;
+
+    if-eqz v2, :cond_2a
+
+    check-cast v1, Landroid/view/ViewGroup;
+
+    invoke-direct {p0, v1, p2}, Llocal/c17/groupedheader/PanelGroups;->hideNativeIconsExcept(Landroid/view/ViewGroup;Landroid/view/View;)V
+
+    goto :goto_2a
+
+    :cond_hide_child
+    iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups;->wantedOpacity:Ljava/util/Map;
+
+    const/4 v3, 0x0
+
+    invoke-static {v3}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+
+    move-result-object v3
+
+    invoke-interface {v2, v1, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    :cond_2a
+    :goto_2a
+    add-int/lit8 v0, v0, 0x1
+
+    goto :goto_5
+
+    :cond_30
     return-void
 .end method
 
@@ -1293,6 +1385,48 @@
 
     :cond_cf
     return-void
+.end method
+
+.method private isAncestorOf(Landroid/view/View;Landroid/view/View;)Z
+    .registers 5
+
+    if-eq p1, p2, :same
+
+    if-eqz p1, :no_match
+
+    if-eqz p2, :no_match
+
+    invoke-virtual {p2}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v0
+
+    :loop
+    instance-of v1, v0, Landroid/view/View;
+
+    if-eqz v1, :parent_view
+
+    goto :no_match
+
+    :parent_view
+    if-eq v0, p1, :same
+
+    check-cast v0, Landroid/view/View;
+
+    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v0
+
+    goto :loop
+
+    :same
+    const/4 v0, 0x1
+
+    return v0
+
+    :no_match
+    const/4 v0, 0x0
+
+    return v0
 .end method
 
 .method private iconSlot(Landroid/view/View;Ljava/lang/String;)Ljava/lang/String;
@@ -4110,8 +4244,6 @@
 
     invoke-direct {v1, v3}, Llocal/c17/groupedheader/PanelGroups;->hideNativeRinger(Landroid/widget/LinearLayout;)V
 
-    invoke-direct {v1, v3}, Llocal/c17/groupedheader/PanelGroups;->hideNativeOverlaps(Landroid/widget/LinearLayout;)V
-
     if-eqz v8, :cond_8ac
 
     move-object/from16 v0, p1
@@ -4120,6 +4252,8 @@
 
     .line 370
     :cond_8ac
+    invoke-direct {v1, v3}, Llocal/c17/groupedheader/PanelGroups;->hideNativeOverlaps(Landroid/widget/LinearLayout;)V
+
     invoke-direct {v1}, Llocal/c17/groupedheader/PanelGroups;->updateOpacity()V
 
     .line 372
@@ -4413,6 +4547,14 @@
 
     .line 85
     invoke-static/range {p0 .. p5}, Llocal/c17/groupedheader/HeaderButtons;->configure(ZZIIII)V
+
+    return-void
+.end method
+
+.method static setBatteryHost(Z)V
+    .registers 1
+
+    sput-boolean p0, Llocal/c17/groupedheader/PanelGroups;->hostBattery:Z
 
     return-void
 .end method

@@ -1,4 +1,4 @@
-# C17 Grouped Header 1.6.24
+# C17 Grouped Header 1.6.25
 
 作者：Cold577。来源：`C17-Grouped-header-1.6.23-静音残影修复.zip`，保留原素材、布局、电池、方向锁、第二排位置和默认设置。
 
@@ -7,9 +7,10 @@
 - API：Status C17 API 2；SystemUI 作用域。
 - 元数据最低宿主：code261（统一详情页、groupPath 与 management-groups 能力）。
 - 目标版本：C17 2.2.6；运行时不再使用已验证宿主版本白名单。宿主实际 hooks 与私有 SystemUI 接口仍需真机核验。
-- 原生残留：隐藏顶栏 `qs_clock_container`、`statusIcons`、`qs_carrier_text` 与 fake status 容器，覆盖 NFC 狗爪、副卡左侧蓝色信号残影等重复内容；停用插件时通过受管透明度恢复。
+- 原生残留：默认隐藏顶栏 `qs_clock_container`、`statusIcons`、`qs_carrier_text` 与 fake status 容器，覆盖 NFC 狗爪、副卡左侧蓝色信号残影等重复内容；停用插件时通过受管透明度恢复。
+- 宿主电池：布局设置新增“电池恢复为宿主样式”开关，默认关闭。开启后停止绘制插件电池和百分比，仅保留原生 `batteryRemainingIcon` 及其父容器，其余原生状态图标继续隐藏。
 - 首次绘制：监听首次预绘制，并对顶栏和自绘 Strip 主动请求下一帧刷新，修复首次展开不显示、切换暗色模式后才出现的问题。
 - 防崩：管理页新增“启用防崩保护”开关，默认开启。关闭后异常仍写入系统日志，但不再主动暂停或恢复布局；下次启动也不会因上次未正常退出而阻断。
 - 恢复：在插件管理页查看运行状态并使用“手动恢复布局”；也可停用插件撤销受管覆盖。
-- 版本：1.6.24 / code47。
+- 版本：1.6.25 / code48。
 

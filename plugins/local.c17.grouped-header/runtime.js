@@ -130,6 +130,7 @@ function HeaderStartupGuard(context) {
     var iconNames = ["mobile","wifi","vpn","battery","rotation","airplane","dnd","notification_block","silent","vibrate","alarm","nfc","location","bluetooth","display","performance","other"];
     var hidden = iconNames.filter(function(name){return state && state["show_icon_"+name] === false;});
     api.setIconOptions.invoke(null, [new java.lang.String(hidden.join(","))]);
+    api.setBatteryHost.invoke(null, [java.lang.Boolean.valueOf(!!state && state.battery_host === true)]);
     api.setRightAction.invoke(null, [java.lang.Boolean.valueOf(!!state && state.right_settings === true)]);
     api.update.invoke(null, [
       java.lang.Boolean.valueOf(true),

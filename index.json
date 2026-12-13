@@ -7,14 +7,14 @@
       "capabilities": [
         "runtime"
       ],
-      "description": "控制中心顶部：单卡和双卡使用分档信号素材，首行保留蜂窝网络制式并追加 Wi-Fi 和 VPN；隐藏顶栏所有原生重叠残留；修复首次展开不绘制；勿扰使用月牙，响铃不显示，震动和静音使用各自图标；可单独定位圆形加号与电源菜单按钮，并可自行关闭防崩保护。",
-      "file": "packages/local.c17.grouped-header-47.zip",
+      "description": "控制中心顶部：单卡和双卡使用分档信号素材，首行保留蜂窝网络制式并追加 Wi-Fi 和 VPN；隐藏顶栏所有原生重叠残留；修复首次展开不绘制；勿扰使用月牙，响铃不显示，震动和静音使用各自图标；可单独定位圆形加号与电源菜单按钮，可切换宿主原生电池，并可自行关闭防崩保护。",
+      "file": "packages/local.c17.grouped-header-48.zip",
       "id": "local.c17.grouped-header",
       "name": "一键控制中心ios顶部布局还原",
-      "sha256": "59ace5807d4d2ee234722ab4aa0bfdfb9a87d62f26eddae029b52417370fe4a5",
-      "size": 112692,
-      "version": "1.6.24",
-      "versionCode": 47
+      "sha256": "7a4f40980a911f2a03b00fa16f5159a1747c075a3796ee5a550d6439eafb5416",
+      "size": 113058,
+      "version": "1.6.25",
+      "versionCode": 48
     }
   ],
   "schemaVersion": 1
