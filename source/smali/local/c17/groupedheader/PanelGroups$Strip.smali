@@ -189,7 +189,7 @@
 
     sget-boolean v1, Llocal/c17/groupedheader/PanelGroups;->hostBattery:Z
 
-    if-nez v1, :cond_draw_battery
+    if-eqz v1, :cond_draw_battery
 
     return-void
 

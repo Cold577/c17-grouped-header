@@ -1,11 +1,11 @@
 {
   "id": "local.c17.grouped-header",
-  "version": "1.6.25",
-  "versionCode": 48,
+  "version": "1.6.26",
+  "versionCode": 49,
   "pluginDir": "plugins/local.c17.grouped-header",
-  "artifact": "local.c17.grouped-header-48.zip",
+  "artifact": "local.c17.grouped-header-49.zip",
   "dex": "classes.dex",
-  "dexSha256": "701CA6BB2E5191CC2CBCC0AEFFD3412A64B4877A725EB74BEA37C23C77A1E8BD",
+  "dexSha256": "8EE0413D9F1471A781DEAD3B4359AA4903B1740414780EDB652E4F58BE3169D2",
   "sourceDir": "source/smali",
-  "sourceArchive": "C17-Grouped-header-1.6.25-source.zip"
+  "sourceArchive": "C17-Grouped-header-1.6.26-source.zip"
 }
