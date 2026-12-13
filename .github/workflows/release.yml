@@ -56,7 +56,7 @@ jobs:
         run: |
           expected="$(python -c 'import json; print(json.load(open("release.json"))["dexSha256"])')"
           actual="$(sha256sum plugins/local.c17.grouped-header/classes.dex | cut -d' ' -f1)"
-          test "$actual" = "$expected"
+          test "${actual,,}" = "${expected,,}"
 
       - name: Create source archive
         shell: bash
