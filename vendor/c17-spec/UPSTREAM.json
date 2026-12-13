@@ -1,0 +1,7 @@
+{
+  "source": "https://github.com/SANWU5/c17-plugins",
+  "commit": "a7231a7560fb3cd8fe1fe6c67c80fdad3bc9d070",
+  "path": "tools/pack.py",
+  "license": "MIT",
+  "note": "Vendored packaging validator used for C17 standard structure checks. Does not execute JavaScript."
+}

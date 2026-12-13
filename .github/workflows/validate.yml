@@ -1,0 +1,81 @@
+name: Validate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check plugins/local.c17.grouped-header/main.js
+          node --check plugins/local.c17.grouped-header/runtime.js
+
+      - name: Validate C17 package structure
+        run: python vendor/c17-spec/pack.py standard plugins/local.c17.grouped-header
+
+      - name: Build deterministic plugin package
+        run: python vendor/c17-spec/pack.py build plugins/local.c17.grouped-header --out dist
+
+      - name: Inspect generated package
+        run: python vendor/c17-spec/pack.py inspect dist/local.c17.grouped-header-47.zip
+
+      - name: Verify committed DEX hash
+        shell: bash
+        run: |
+          expected="$(python -c 'import json; print(json.load(open("release.json"))["dexSha256"])')"
+          actual="$(sha256sum plugins/local.c17.grouped-header/classes.dex | cut -d' ' -f1)"
+          test "$actual" = "$expected"
+
+      - name: Validate catalog
+        run: python vendor/c17-spec/pack.py catalog index.json
+
+      - name: Verify catalog matches build
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          from pathlib import Path
+
+          release = json.loads(Path("release.json").read_text(encoding="utf-8"))
+          index = json.loads(Path("index.json").read_text(encoding="utf-8"))
+          artifact = Path("dist") / release["artifact"]
+          data = artifact.read_bytes()
+          entries = [item for item in index["plugins"] if item["id"] == release["id"]]
+          if len(entries) != 1:
+              raise SystemExit("index.json must contain exactly one release entry")
+          entry = entries[0]
+          if entry["version"] != release["version"] or entry["versionCode"] != release["versionCode"]:
+              raise SystemExit("index.json version does not match release.json")
+          if entry["sha256"] != hashlib.sha256(data).hexdigest() or entry["size"] != len(data):
+              raise SystemExit("index.json size or SHA256 does not match built artifact")
+          PY
+
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: c17-grouped-header
+          path: |
+            dist/local.c17.grouped-header-47.zip
+            dist/local.c17.grouped-header-47.zip.sha256
+          if-no-files-found: error

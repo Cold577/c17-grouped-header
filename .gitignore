@@ -1,0 +1,14 @@
+/dist/
+/build/
+/artifacts/
+/packages/
+__pycache__/
+*.py[cod]
+*.zip
+*.sha256
+*.jar
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

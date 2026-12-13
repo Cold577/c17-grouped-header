@@ -1,0 +1,159 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Read release metadata
+        id: meta
+        shell: bash
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          with open("release.json", encoding="utf-8") as stream:
+              release = json.load(stream)
+          print(f"version={release['version']}")
+          print(f"version_code={release['versionCode']}")
+          print(f"artifact={release['artifact']}")
+          print(f"source_archive={release['sourceArchive']}")
+          PY
+
+      - name: Validate JavaScript syntax
+        run: |
+          node --check plugins/local.c17.grouped-header/main.js
+          node --check plugins/local.c17.grouped-header/runtime.js
+
+      - name: Validate and build plugin
+        run: |
+          python vendor/c17-spec/pack.py standard plugins/local.c17.grouped-header
+          python vendor/c17-spec/pack.py build plugins/local.c17.grouped-header --out dist
+          python vendor/c17-spec/pack.py inspect "dist/${{ steps.meta.outputs.artifact }}"
+
+      - name: Verify DEX hash
+        shell: bash
+        run: |
+          expected="$(python -c 'import json; print(json.load(open("release.json"))["dexSha256"])')"
+          actual="$(sha256sum plugins/local.c17.grouped-header/classes.dex | cut -d' ' -f1)"
+          test "$actual" = "$expected"
+
+      - name: Create source archive
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          cp "dist/${{ steps.meta.outputs.artifact }}" artifacts/
+          cp "dist/${{ steps.meta.outputs.artifact }}.sha256" artifacts/
+          cp "dist/${{ steps.meta.outputs.artifact }}" "artifacts/C17-Grouped-header-${{ steps.meta.outputs.version }}-原生残留隐藏.zip"
+          zip -qr "artifacts/${{ steps.meta.outputs.source_archive }}" \
+            source tools vendor plugins LICENSE NOTICE.md README.md release.json
+          (cd artifacts && sha256sum * > SHA256SUMS)
+
+      - name: Publish catalog branch
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          rm -rf catalog
+          mkdir -p catalog/packages
+          cp "dist/${{ steps.meta.outputs.artifact }}" catalog/packages/
+          python vendor/c17-spec/pack.py catalog index.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          release = json.loads(Path("release.json").read_text(encoding="utf-8"))
+          plugin_dir = Path(release["pluginDir"])
+          manifest = json.loads((plugin_dir / "plugin.json").read_text(encoding="utf-8"))
+          archive = Path("catalog/packages") / release["artifact"]
+          import hashlib
+
+          data = archive.read_bytes()
+          entry = {
+              key: manifest[key]
+              for key in (
+                  "id", "name", "version", "versionCode", "apiVersion",
+                  "description", "author", "capabilities"
+              )
+              if key in manifest
+          }
+          entry.update(
+              file=f"packages/{release['artifact']}",
+              sha256=hashlib.sha256(data).hexdigest(),
+              size=len(data),
+          )
+          catalog = {
+              "schemaVersion": 1,
+              "apiVersion": 2,
+              "name": "Cold577 C17 Plugins",
+              "description": "Cold577 的 C17 扩展插件发布目录",
+              "readmeUrl": "README.md",
+              "changesUrl": "CHANGELOG.md",
+              "plugins": [entry],
+          }
+          Path("catalog/index.json").write_text(
+              json.dumps(catalog, ensure_ascii=False, sort_keys=True, indent=2) + "\n",
+              encoding="utf-8",
+              newline="\n",
+          )
+          lines = [
+              f"{entry['sha256']}  {entry['file']}",
+          ]
+          import hashlib as _hashlib
+
+          index_hash = _hashlib.sha256(Path("catalog/index.json").read_bytes()).hexdigest()
+          lines.append(f"{index_hash}  index.json")
+          Path("catalog/SHA256SUMS").write_text(
+              "\n".join(lines) + "\n", encoding="utf-8", newline="\n"
+          )
+          PY
+          python vendor/c17-spec/pack.py catalog catalog/index.json
+          cp README.md catalog/README.md
+          cp plugins/local.c17.grouped-header/CHANGELOG.md catalog/CHANGELOG.md
+          cd catalog
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .
+          git commit -q -m "release: ${{ steps.meta.outputs.version }}"
+          git push --force \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            HEAD:gh-pages
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: C17 Grouped Header ${{ steps.meta.outputs.version }}
+          body_path: plugins/local.c17.grouped-header/CHANGELOG.md
+          files: artifacts/*
+          fail_on_unmatched_files: true
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: c17-grouped-header-${{ steps.meta.outputs.version }}
+          path: artifacts/*
+          if-no-files-found: error
