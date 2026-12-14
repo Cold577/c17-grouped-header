@@ -673,6 +673,23 @@
     :goto_2a
     iput-object v0, p1, Llocal/c17/groupedheader/DualNetwork$Row;->label:Ljava/lang/String;
 
+    iget v0, p2, Llocal/c17/groupedheader/DualSubscriptions$Line;->slot:I
+
+    if-nez v0, :cond_33
+
+    sget-object v0, Llocal/c17/groupedheader/PanelGroups;->slotOneLabel:Ljava/lang/String;
+
+    goto :goto_34
+
+    :cond_33
+    sget-object v0, Llocal/c17/groupedheader/PanelGroups;->slotTwoLabel:Ljava/lang/String;
+
+    :goto_34
+    if-eqz v0, :cond_37
+
+    iput-object v0, p1, Llocal/c17/groupedheader/DualNetwork$Row;->label:Ljava/lang/String;
+
+    :cond_37
     if-nez p3, :cond_30
 
     .line 93
@@ -1463,6 +1480,10 @@
     invoke-static {p1, v7}, Llocal/c17/groupedheader/HeaderLayout;->rowScale(FF)F
 
     move-result p2
+
+    sget v3, Llocal/c17/groupedheader/PanelGroups;->mobileScale:F
+
+    mul-float/2addr p2, v3
 
     iput p2, p0, Llocal/c17/groupedheader/DualNetwork;->firstScale:F
 

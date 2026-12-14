@@ -40,8 +40,6 @@ function HeaderStartupGuard(context) {
     } finally { gate.close(); } // Closing the channel also releases its lock, including on process death.
   }
   this.enter = function (manual) {
-    var pkg = context.getPackageManager().getPackageInfo("dev.puitheme.iosstatusbar", 0);
-    var code = Number(pkg.getLongVersionCode());
     return transaction(function (state) {
       var block = "";
       if (!manual && state.mode !== "clean") {
@@ -127,6 +125,25 @@ function HeaderStartupGuard(context) {
       java.lang.Boolean.valueOf(!!state && state.carrier2_custom === true),
       new java.lang.String(state && state.carrier2_text != null ? String(state.carrier2_text) : "")
     ]);
+    api.setSlotLabels.invoke(null, [
+      new java.lang.String(state && state.slot1_label != null ? String(state.slot1_label) : ""),
+      new java.lang.String(state && state.slot2_label != null ? String(state.slot2_label) : "")
+    ]);
+    function scaled(key) {
+      var value = state && state[key];
+      var percent = typeof value === "number" && isFinite(value) ? value : 100;
+      return java.lang.Float.valueOf(Math.max(0.5, Math.min(1.5, percent / 100)));
+    }
+    function shifted(key) {
+      var value = state && state[key];
+      return java.lang.Float.valueOf(typeof value === "number" && isFinite(value)
+        ? Math.max(-48, Math.min(48, value)) : 0);
+    }
+    api.setControlLayout.invoke(null, [
+      scaled("mobile_scale"), shifted("mobile_offset"),
+      scaled("wifi_scale"), shifted("wifi_offset"),
+      scaled("vpn_scale"), shifted("vpn_offset")
+    ]);
     var iconNames = ["mobile","wifi","vpn","battery","rotation","airplane","dnd","notification_block","silent","vibrate","alarm","nfc","location","bluetooth","display","performance","other"];
     var hidden = iconNames.filter(function(name){return state && state["show_icon_"+name] === false;});
     api.setIconOptions.invoke(null, [new java.lang.String(hidden.join(","))]);
@@ -156,7 +173,7 @@ function HeaderStartupGuard(context) {
     try {
       guard = new HeaderStartupGuard(C17.context);
       reason = guard.enter(manual);
-    } catch (error) { reason = "无法确认宿主版本或保存保护记录"; }
+    } catch (error) { reason = "无法保存保护记录"; }
     return !reason;
   }
   function loadLayout() {

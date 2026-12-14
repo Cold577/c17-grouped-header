@@ -17,7 +17,7 @@ public class DexTool {
             var options = new SmaliOptions();
             options.outputDexFile = args[2];
             options.apiLevel = 33;
-            options.jobs = 2;
+            options.jobs = 1;
             options.verboseErrors = true;
             ok = Smali.assemble(options, args[1]);
         }

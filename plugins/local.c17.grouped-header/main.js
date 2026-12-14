@@ -1,8 +1,8 @@
 var plugin = {
   "id": "local.c17.grouped-header",
   "name": "一键控制中心ios顶部布局还原",
-  "version": "1.6.26",
-  "versionCode": 49,
+  "version": "1.6.27",
+  "versionCode": 50,
   "apiVersion": 2,
   "description": "控制中心顶部：单卡和双卡使用分档信号素材，首行保留蜂窝网络制式并追加 Wi-Fi 和 VPN；隐藏顶栏所有原生重叠残留；修复首次展开不绘制；勿扰使用月牙，响铃不显示，震动和静音使用各自图标；可单独定位圆形加号与电源菜单按钮，可切换宿主原生电池，并可自行关闭防崩保护。",
   "author": "Cold577",
@@ -27,8 +27,7 @@ var plugin = {
   "scopes": [
     "com.android.systemui"
   ],
-  "minimumHost": 261,
-  "usage": "在说明页申请 SystemUI 作用域并按需重启；启用插件后，设置页调整控制中心布局、运营商及图标显示，管理页查看状态或手动恢复。停用插件可撤销顶栏布局覆盖。启用防崩保护时，异常退出后会暂停布局，确认宿主稳定后可手动恢复；关闭后异常仍会写入系统日志，但不再主动暂停或恢复布局。此包声明 C17 2.1.0_beta.008 / code261 起的详情页与管理分类能力；C17 2.2.6 的设备实际接口仍以运行结果为准。"
+  "usage": "在说明页申请 SystemUI 作用域并按需重启；启用插件后，设置页调整控制中心布局、运营商、主副号文字、信号与网络图标大小及偏移，管理页查看状态或手动恢复。停用插件可撤销顶栏布局覆盖。启用防崩保护时，异常退出后会暂停布局，确认宿主稳定后可手动恢复；关闭后异常仍会写入系统日志，但不再主动暂停或恢复布局。插件使用 C17 API 2，不锁定宿主版本；私有 SystemUI 接口仍取决于实际 ROM。"
 };
 plugin.ui = [
   {
@@ -147,6 +146,118 @@ plugin.ui = [
     "description": "留空隐藏该卡名称；无服务时仍显示线路状态。",
     "groupPath": [
       "更多"
+    ]
+  },
+  {
+    "type": "input",
+    "key": "slot1_label",
+    "title": "主号标签文字",
+    "default": "",
+    "section": "features",
+    "description": "替换“主号”文字；留空恢复默认。运营商文字仍由上面的卡 1 设置控制。",
+    "groupPath": [
+      "控件布局"
+    ]
+  },
+  {
+    "type": "input",
+    "key": "slot2_label",
+    "title": "副号标签文字",
+    "default": "",
+    "section": "features",
+    "description": "替换“副号”文字；留空恢复默认。运营商文字仍由上面的卡 2 设置控制。",
+    "groupPath": [
+      "控件布局"
+    ]
+  },
+  {
+    "type": "slider",
+    "key": "mobile_scale",
+    "title": "蜂窝信号大小",
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "unit": "%",
+    "default": 100,
+    "section": "features",
+    "description": "只缩放蜂窝信号行，不影响 Wi-Fi、VPN、电池和方向锁。",
+    "groupPath": [
+      "控件布局"
+    ]
+  },
+  {
+    "type": "slider",
+    "key": "mobile_offset",
+    "title": "蜂窝信号左右偏移",
+    "min": -48,
+    "max": 48,
+    "step": 1,
+    "unit": "dp",
+    "default": 0,
+    "section": "features",
+    "description": "负值向左，正值向右；只移动蜂窝信号。",
+    "groupPath": [
+      "控件布局"
+    ]
+  },
+  {
+    "type": "slider",
+    "key": "wifi_scale",
+    "title": "Wi-Fi 大小",
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "unit": "%",
+    "default": 100,
+    "section": "features",
+    "description": "只缩放 Wi-Fi 图标。",
+    "groupPath": [
+      "控件布局"
+    ]
+  },
+  {
+    "type": "slider",
+    "key": "wifi_offset",
+    "title": "Wi-Fi 左右偏移",
+    "min": -48,
+    "max": 48,
+    "step": 1,
+    "unit": "dp",
+    "default": 0,
+    "section": "features",
+    "description": "负值向左，正值向右；VPN 会跟随 Wi-Fi 的实际宽度继续排列。",
+    "groupPath": [
+      "控件布局"
+    ]
+  },
+  {
+    "type": "slider",
+    "key": "vpn_scale",
+    "title": "VPN 大小",
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "unit": "%",
+    "default": 100,
+    "section": "features",
+    "description": "只缩放 VPN 图标。",
+    "groupPath": [
+      "控件布局"
+    ]
+  },
+  {
+    "type": "slider",
+    "key": "vpn_offset",
+    "title": "VPN 左右偏移",
+    "min": -48,
+    "max": 48,
+    "step": 1,
+    "unit": "dp",
+    "default": 0,
+    "section": "features",
+    "description": "负值向左，正值向右；只移动 VPN。",
+    "groupPath": [
+      "控件布局"
     ]
   },
   {

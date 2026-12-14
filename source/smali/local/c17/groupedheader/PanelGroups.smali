@@ -28,9 +28,27 @@
 
 .field private static volatile insetDp:I
 
+.field static volatile mobileOffsetDp:F
+
+.field static volatile mobileScale:F
+
+.field static volatile layoutRevision:I
+
 .field private static volatile slotOneCarrier:Ljava/lang/String;
 
+.field static volatile slotOneLabel:Ljava/lang/String;
+
 .field private static volatile slotTwoCarrier:Ljava/lang/String;
+
+.field static volatile slotTwoLabel:Ljava/lang/String;
+
+.field static volatile vpnOffsetDp:F
+
+.field static volatile vpnScale:F
+
+.field static volatile wifiOffsetDp:F
+
+.field static volatile wifiScale:F
 
 
 # instance fields
@@ -150,6 +168,14 @@
 
     .line 43
     sput v0, Llocal/c17/groupedheader/PanelGroups;->insetDp:I
+
+    const/high16 v0, 0x3f800000    # 1.0f
+
+    sput v0, Llocal/c17/groupedheader/PanelGroups;->mobileScale:F
+
+    sput v0, Llocal/c17/groupedheader/PanelGroups;->wifiScale:F
+
+    sput v0, Llocal/c17/groupedheader/PanelGroups;->vpnScale:F
 
     return-void
 .end method
@@ -4568,6 +4594,80 @@
     move-result p0
 
     sput p0, Llocal/c17/groupedheader/PanelGroups;->insetDp:I
+
+    return-void
+.end method
+
+.method static setControlLayout(FFFFFF)V
+    .registers 6
+
+    sput p0, Llocal/c17/groupedheader/PanelGroups;->mobileScale:F
+
+    sput p1, Llocal/c17/groupedheader/PanelGroups;->mobileOffsetDp:F
+
+    sput p2, Llocal/c17/groupedheader/PanelGroups;->wifiScale:F
+
+    sput p3, Llocal/c17/groupedheader/PanelGroups;->wifiOffsetDp:F
+
+    sput p4, Llocal/c17/groupedheader/PanelGroups;->vpnScale:F
+
+    sput p5, Llocal/c17/groupedheader/PanelGroups;->vpnOffsetDp:F
+
+    sget p0, Llocal/c17/groupedheader/PanelGroups;->layoutRevision:I
+
+    add-int/lit8 p0, p0, 0x1
+
+    sput p0, Llocal/c17/groupedheader/PanelGroups;->layoutRevision:I
+
+    return-void
+.end method
+
+.method static setSlotLabels(Ljava/lang/String;Ljava/lang/String;)V
+    .registers 5
+
+    const/4 v0, 0x0
+
+    if-eqz p0, :cond_6
+
+    invoke-virtual {p0}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object p0
+
+    invoke-virtual {p0}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_7
+
+    :cond_6
+    move-object p0, v0
+
+    :cond_7
+    if-eqz p1, :cond_b
+
+    invoke-virtual {p1}, Ljava/lang/String;->trim()Ljava/lang/String;
+
+    move-result-object p1
+
+    invoke-virtual {p1}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v1
+
+    if-eqz v1, :cond_c
+
+    :cond_b
+    move-object p1, v0
+
+    :cond_c
+    sput-object p0, Llocal/c17/groupedheader/PanelGroups;->slotOneLabel:Ljava/lang/String;
+
+    sput-object p1, Llocal/c17/groupedheader/PanelGroups;->slotTwoLabel:Ljava/lang/String;
+
+    sget p0, Llocal/c17/groupedheader/PanelGroups;->layoutRevision:I
+
+    add-int/lit8 p0, p0, 0x1
+
+    sput p0, Llocal/c17/groupedheader/PanelGroups;->layoutRevision:I
 
     return-void
 .end method

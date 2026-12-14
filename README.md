@@ -3,8 +3,7 @@
 [![Validate](https://github.com/Cold577/c17-grouped-header/actions/workflows/validate.yml/badge.svg)](https://github.com/Cold577/c17-grouped-header/actions/workflows/validate.yml)
 
 Cold577 维护的 C17 控制中心顶部布局插件仓库。当前插件版本为
-**1.6.26 / versionCode 49**，目标是 C17 API 2、`minimumHost` code261，
-并记录 2.2.6 适配状态。
+**1.6.27 / versionCode 50**，使用 C17 API 2，不锁定宿主版本。
 
 本仓库不是 C17 官方项目，也不代表任何设备厂商。插件是 API 2 SystemUI
 扩展，启用后会在 SystemUI 进程内执行 Java/Android 代码；安装默认停用，
@@ -16,11 +15,11 @@ Cold577 维护的 C17 控制中心顶部布局插件仓库。当前插件版本�
 |---|---|
 | 插件 ID | `local.c17.grouped-header` |
 | 作者 | Cold577 |
-| 版本 | 1.6.26 |
-| versionCode | 49 |
+| 版本 | 1.6.27 |
+| versionCode | 50 |
 | API | 2 |
-| minimumHost | 261 |
-| DEX SHA-256 | `8EE0413D9F1471A781DEAD3B4359AA4903B1740414780EDB652E4F58BE3169D2` |
+| 宿主版本锁 | 无（API 2） |
+| DEX SHA-256 | `F9531DC21F05B264F4663BB13E5C360A7FD8827BE26A3CFCADFB3142A2FF5DCC` |
 
 版本元数据的唯一机器可读入口是 [`release.json`](release.json)。插件源码
 位于 [`plugins/local.c17.grouped-header`](plugins/local.c17.grouped-header)，
@@ -106,10 +105,10 @@ CI 不重建 DEX，只校验仓库中已提交的 `classes.dex`，避免依赖�
    `release.json`，确保版本号与 DEX 哈希一致。
 2. 本地运行 `verify-release.ps1`。
 3. 提交并推送 `main`。
-4. 创建与版本一致的标签，例如 `v1.6.26`，再推送标签。
+4. 创建与版本一致的标签，例如 `v1.6.27`，再推送标签。
 
 ```powershell
-git tag v1.6.26
+git tag v1.6.27
 git push origin main --tags
 ```
 

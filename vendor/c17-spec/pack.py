@@ -328,8 +328,10 @@ def validate_standard(metadata, controls):
     validate_metadata(metadata)
     validate_form(controls, metadata["apiVersion"], "nativeSettings" in metadata)
     validate_configuration_aliases(metadata, controls)
-    if metadata["apiVersion"] != 2 or metadata.get("minimumHost", 0) < 261:
-        raise Invalid("统一详情页模板需要 API 2，并注明 minimumHost 至少 261")
+    if metadata["apiVersion"] != 2 or (
+        "minimumHost" in metadata and metadata["minimumHost"] < 261
+    ):
+        raise Invalid("统一详情页模板需要 API 2；minimumHost 可选，声明时至少 261")
     if not metadata.get("usage", "").strip() or not metadata.get("scopes"):
         raise Invalid("统一详情页需要使用说明和实际应用作用域")
     features = set(metadata.get("features", []))

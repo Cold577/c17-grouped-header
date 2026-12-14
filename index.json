@@ -8,13 +8,13 @@
         "runtime"
       ],
       "description": "控制中心顶部：单卡和双卡使用分档信号素材，首行保留蜂窝网络制式并追加 Wi-Fi 和 VPN；隐藏顶栏所有原生重叠残留；修复首次展开不绘制；勿扰使用月牙，响铃不显示，震动和静音使用各自图标；可单独定位圆形加号与电源菜单按钮，可切换宿主原生电池，并可自行关闭防崩保护。",
-      "file": "packages/local.c17.grouped-header-49.zip",
+      "file": "packages/local.c17.grouped-header-50.zip",
       "id": "local.c17.grouped-header",
       "name": "一键控制中心ios顶部布局还原",
-      "sha256": "dadecb873d7034a902f6a0d676c1d67f45b22f4054c11dcf49451f747ef145c8",
-      "size": 113053,
-      "version": "1.6.26",
-      "versionCode": 49
+      "sha256": "47d9bda8e0e48ed32b3ba3f3f290c985aec48a5989185959c60659b63a239805",
+      "size": 114068,
+      "version": "1.6.27",
+      "versionCode": 50
     }
   ],
   "schemaVersion": 1
