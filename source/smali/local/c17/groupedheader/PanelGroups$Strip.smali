@@ -53,9 +53,13 @@
 
 .field private vpnOffsetPx:F
 
+.field private vpnOffsetYPx:F
+
 .field private wifiActualScale:F
 
 .field private wifiOffsetPx:F
+
+.field private wifiOffsetYPx:F
 
 
 # direct methods
@@ -199,8 +203,24 @@
 
     sget-boolean v1, Llocal/c17/groupedheader/PanelGroups;->hostBattery:Z
 
-    if-eqz v1, :cond_draw_battery
+    if-eqz v1, :draw_if_sample
 
+    sget-boolean v1, Llocal/c17/groupedheader/PanelGroups;->hostBatteryActive:Z
+
+    if-eqz v1, :draw_if_sample
+
+    return-void
+
+    :draw_if_sample
+    move-object/from16 v1, p2
+
+    iget-object v1, v1, Llocal/c17/groupedheader/PanelGroups$Frame;->battery:Llocal/c17/groupedheader/BatteryPresentation$Sample;
+
+    if-eqz v1, :battery_done
+
+    goto :cond_draw_battery
+
+    :battery_done
     return-void
 
     :cond_draw_battery
@@ -919,286 +939,290 @@
 .end method
 
 .method private guardedOriginal$onDraw(Landroid/graphics/Canvas;)V
-    .registers 15
+    .registers 16
 
-    .line 686
-    iget-object v9, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->frame:Llocal/c17/groupedheader/PanelGroups$Frame;
+    iget-object v8, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->frame:Llocal/c17/groupedheader/PanelGroups$Frame;
 
-    if-nez v9, :cond_6
+    if-eqz v8, :done
 
-    goto/16 :goto_15b
+    iget v9, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
 
-    .line 688
-    :cond_6
-    iget v4, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
+    sget v13, Llocal/c17/groupedheader/PanelGroups;->mobileScale:F
 
-    .line 689
     iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->text:Landroid/text/TextPaint;
 
     const/high16 v3, 0x41a00000    # 20.0f
 
-    mul-float/2addr v3, v4
+    mul-float/2addr v3, v9
+
+    mul-float/2addr v3, v13
 
     invoke-virtual {v2, v3}, Landroid/text/TextPaint;->setTextSize(F)V
 
-    .line 690
     iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->text:Landroid/text/TextPaint;
 
     const/4 v3, -0x1
 
     invoke-virtual {v2, v3}, Landroid/text/TextPaint;->setColor(I)V
 
-    .line 691
-    iget v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
+    iget v2, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
 
-    const/4 v10, 0x0
+    if-lez v2, :draw_battery
 
-    if-lez v2, :cond_125
+    iget v12, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->networkRight:F
 
-    .line 692
-    invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
+    iget v0, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->tailWidth:F
 
-    .line 693
-    sget v2, Llocal/c17/groupedheader/PanelGroups;->mobileOffsetDp:F
+    sub-float/2addr v12, v0
 
     invoke-virtual {p0}, Llocal/c17/groupedheader/PanelGroups$Strip;->getResources()Landroid/content/res/Resources;
 
-    move-result-object v3
+    move-result-object v0
 
-    invoke-virtual {v3}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
 
-    move-result-object v3
+    move-result-object v0
 
-    iget v3, v3, Landroid/util/DisplayMetrics;->density:F
+    iget v0, v0, Landroid/util/DisplayMetrics;->density:F
 
-    mul-float/2addr v2, v3
+    sget v1, Llocal/c17/groupedheader/PanelGroups;->mobileOffsetDp:F
 
-    iget v3, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
+    mul-float/2addr v1, v0
 
-    add-float/2addr v2, v3
+    move v10, v1
 
-    iget v3, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->networkRight:F
+    sget v1, Llocal/c17/groupedheader/PanelGroups;->mobileOffsetYDp:F
 
-    invoke-virtual {p0}, Llocal/c17/groupedheader/PanelGroups$Strip;->getHeight()I
+    mul-float/2addr v1, v0
 
-    move-result v5
+    move v11, v1
 
-    int-to-float v5, v5
+    iget-object v0, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->pair:Llocal/c17/groupedheader/DualSubscriptions$Pair;
 
-    invoke-virtual {p1, v2, v10, v3, v5}, Landroid/graphics/Canvas;->clipRect(FFFF)Z
+    if-eqz v0, :single_mobile
 
-    invoke-virtual {p1}, Landroid/graphics/Canvas;->restore()V
-
-    .line 694
-    iget v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->networkRight:F
-
-    iget v3, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->tailWidth:F
-
-    sub-float v11, v2, v3
-
-    .line 696
-    iget-object v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->pair:Llocal/c17/groupedheader/DualSubscriptions$Pair;
-
-    const/high16 v12, 0x41100000    # 9.0f
-
-    if-eqz v2, :cond_5f
-
-    .line 697
     invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
 
-    .line 698
-    iget v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
+    const/4 v0, 0x0
 
-    invoke-virtual {p1, v2, v10}, Landroid/graphics/Canvas;->translate(FF)V
-
-    .line 699
-    iget-object v1, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->dual:Llocal/c17/groupedheader/DualNetwork;
-
-    iget-object v3, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->pair:Llocal/c17/groupedheader/DualSubscriptions$Pair;
-
-    iget v5, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
-
-    iget v7, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
-
-    iget v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
-
-    sub-float v8, v11, v2
-
-    const/4 v6, -0x1
-
-    move-object v2, p1
-
-    invoke-virtual/range {v1 .. v8}, Llocal/c17/groupedheader/DualNetwork;->draw(Landroid/graphics/Canvas;Llocal/c17/groupedheader/DualSubscriptions$Pair;FFIIF)V
-
-    move v8, v4
-
-    .line 700
-    invoke-virtual {p1}, Landroid/graphics/Canvas;->restore()V
-
-    .line 701
-    iget v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
-
-    iget-object v3, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->dual:Llocal/c17/groupedheader/DualNetwork;
-
-    invoke-virtual {v3}, Llocal/c17/groupedheader/DualNetwork;->firstEnd()F
-
-    move-result v3
-
-    mul-float/2addr v3, v8
-
-    add-float/2addr v2, v3
-
-    goto/16 :goto_e7
-
-    :cond_5f
-    move v8, v4
-
-    .line 703
-    invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
-
-    .line 704
-    iget v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
+    const/4 v1, 0x0
 
     invoke-virtual {p0}, Llocal/c17/groupedheader/PanelGroups$Strip;->getHeight()I
-
-    move-result v3
-
-    int-to-float v3, v3
-
-    invoke-virtual {p1, v2, v10, v11, v3}, Landroid/graphics/Canvas;->clipRect(FFFF)Z
-
-    .line 705
-    iget v4, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
-
-    .line 706
-    iget-object v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->airplane:Landroid/graphics/Bitmap;
-
-    if-eqz v2, :cond_84
-
-    .line 707
-    iget-object v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->airplane:Landroid/graphics/Bitmap;
-
-    const/high16 v3, 0x41c00000    # 24.0f
-
-    mul-float v5, v8, v3
-
-    iget v6, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
-
-    iget v7, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
-
-    const/4 v3, 0x0
-
-    move-object v0, p0
-
-    move-object v1, p1
-
-    invoke-direct/range {v0 .. v7}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawImage(Landroid/graphics/Canvas;Landroid/graphics/Bitmap;Landroid/graphics/Rect;FFFI)V
-
-    add-float/2addr v4, v5
-
-    .line 710
-    :cond_84
-    iget-object v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->network:Ljava/util/List;
-
-    invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
-
-    move-result-object v2
-
-    :goto_8a
-    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
-
-    move-result v3
-
-    if-eqz v3, :cond_bb
-
-    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
-
-    move-result-object v3
-
-    check-cast v3, Llocal/c17/groupedheader/HeaderGlyph;
-
-    .line 711
-    iget v5, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
-
-    cmpl-float v5, v4, v5
-
-    if-eqz v5, :cond_9f
-
-    mul-float v5, v8, v12
-
-    add-float/2addr v4, v5
-
-    .line 712
-    :cond_9f
-    new-instance v5, Llocal/c17/groupedheader/PanelGroups$Glyph;
-
-    iget-object v6, v3, Llocal/c17/groupedheader/HeaderGlyph;->ink:Landroid/graphics/Rect;
-
-    invoke-virtual {v6}, Landroid/graphics/Rect;->width()I
-
-    move-result v6
-
-    int-to-float v6, v6
-
-    invoke-direct {v5, v3, v4, v6}, Llocal/c17/groupedheader/PanelGroups$Glyph;-><init>(Llocal/c17/groupedheader/HeaderGlyph;FF)V
-
-    iget v6, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
-
-    iget v7, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
-
-    invoke-direct {p0, p1, v5, v6, v7}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawGlyph(Landroid/graphics/Canvas;Llocal/c17/groupedheader/PanelGroups$Glyph;FI)V
-
-    .line 713
-    iget-object v3, v3, Llocal/c17/groupedheader/HeaderGlyph;->ink:Landroid/graphics/Rect;
-
-    invoke-virtual {v3}, Landroid/graphics/Rect;->width()I
-
-    move-result v3
-
-    int-to-float v3, v3
-
-    add-float/2addr v4, v3
-
-    goto :goto_8a
-
-    .line 715
-    :cond_bb
-    iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->singleName:Ljava/lang/String;
-
-    invoke-virtual {v2}, Ljava/lang/String;->isEmpty()Z
 
     move-result v2
 
-    if-nez v2, :cond_e3
+    int-to-float v2, v2
 
-    .line 716
-    iget v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
+    invoke-virtual {p1, v0, v1, v12, v2}, Landroid/graphics/Canvas;->clipRect(FFFF)Z
 
-    cmpl-float v2, v4, v2
+    iget v0, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
 
-    if-eqz v2, :cond_cc
+    add-float/2addr v0, v10
 
-    mul-float v2, v8, v12
+    const/4 v1, 0x0
 
-    add-float/2addr v4, v2
+    invoke-virtual {p1, v0, v1}, Landroid/graphics/Canvas;->translate(FF)V
 
-    :cond_cc
-    move v3, v4
-
-    .line 717
-    iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->singleName:Ljava/lang/String;
-
-    iget v4, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
-
-    iget v5, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
-
-    move-object v0, p0
+    iget-object v0, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->dual:Llocal/c17/groupedheader/DualNetwork;
 
     move-object v1, p1
 
+    iget-object v2, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->pair:Llocal/c17/groupedheader/DualSubscriptions$Pair;
+
+    mul-float v3, v9, v13
+
+    iget v4, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
+
+    add-float/2addr v4, v11
+
+    const/4 v5, -0x1
+
+    iget v6, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
+
+    iget v7, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
+
+    add-float/2addr v7, v10
+
+    sub-float v7, v12, v7
+
+    invoke-virtual/range {v0 .. v7}, Llocal/c17/groupedheader/DualNetwork;->draw(Landroid/graphics/Canvas;Llocal/c17/groupedheader/DualSubscriptions$Pair;FFIIF)V
+
+    invoke-virtual {p1}, Landroid/graphics/Canvas;->restore()V
+
+    iget-object v0, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->dual:Llocal/c17/groupedheader/DualNetwork;
+
+    invoke-virtual {v0}, Llocal/c17/groupedheader/DualNetwork;->firstEnd()F
+
+    move-result v0
+
+    mul-float/2addr v0, v9
+
+    mul-float/2addr v0, v13
+
+    iget v1, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
+
+    add-float/2addr v0, v1
+
+    move v7, v0
+
+    goto :tail_draw
+
+    :single_mobile
+    invoke-virtual {p1}, Landroid/graphics/Canvas;->save()I
+
+    const/4 v0, 0x0
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p0}, Llocal/c17/groupedheader/PanelGroups$Strip;->getHeight()I
+
+    move-result v2
+
+    int-to-float v2, v2
+
+    invoke-virtual {p1, v0, v1, v12, v2}, Landroid/graphics/Canvas;->clipRect(FFFF)Z
+
+    iget v7, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
+
+    add-float/2addr v7, v10
+
+    iget-object v0, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->airplane:Landroid/graphics/Bitmap;
+
+    if-eqz v0, :single_no_airplane
+
+    const/high16 v5, 0x41c00000    # 24.0f
+
+    mul-float/2addr v5, v9
+
+    mul-float/2addr v5, v13
+
+    iget v6, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
+
+    add-float/2addr v6, v11
+
+    move v4, v7
+
+    iget v7, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
+
+    move-object/from16 v0, p0
+
+    move-object/from16 v1, p1
+
+    iget-object v2, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->airplane:Landroid/graphics/Bitmap;
+
+    const/4 v3, 0x0
+
+    invoke-direct/range {v0 .. v7}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawImage(Landroid/graphics/Canvas;Landroid/graphics/Bitmap;Landroid/graphics/Rect;FFFI)V
+
+    add-float v7, v4, v5
+
+    :single_no_airplane
+    iget-object v0, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->network:Ljava/util/List;
+
+    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v0
+
+    :single_glyph_loop
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v1
+
+    if-eqz v1, :single_glyphs_done
+
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+
+    move-result-object v1
+
+    check-cast v1, Llocal/c17/groupedheader/HeaderGlyph;
+
+    iget v2, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
+
+    add-float/2addr v2, v10
+
+    cmpl-float v3, v7, v2
+
+    if-eqz v3, :single_glyph_no_gap
+
+    const/high16 v2, 0x41100000    # 9.0f
+
+    mul-float/2addr v2, v9
+
+    mul-float/2addr v2, v13
+
+    add-float/2addr v7, v2
+
+    :single_glyph_no_gap
+    iget-object v2, v1, Llocal/c17/groupedheader/HeaderGlyph;->ink:Landroid/graphics/Rect;
+
+    invoke-virtual {v2}, Landroid/graphics/Rect;->width()I
+
+    move-result v2
+
+    int-to-float v2, v2
+
+    mul-float/2addr v2, v13
+
+    new-instance v3, Llocal/c17/groupedheader/PanelGroups$Glyph;
+
+    invoke-direct {v3, v1, v7, v2}, Llocal/c17/groupedheader/PanelGroups$Glyph;-><init>(Llocal/c17/groupedheader/HeaderGlyph;FF)V
+
+    iget v4, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
+
+    add-float/2addr v4, v11
+
+    iget v5, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
+
+    invoke-direct {p0, p1, v3, v4, v5}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawGlyph(Landroid/graphics/Canvas;Llocal/c17/groupedheader/PanelGroups$Glyph;FI)V
+
+    iget v2, v3, Llocal/c17/groupedheader/PanelGroups$Glyph;->width:F
+
+    add-float/2addr v7, v2
+
+    goto :single_glyph_loop
+
+    :single_glyphs_done
+    iget-object v1, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->singleName:Ljava/lang/String;
+
+    invoke-virtual {v1}, Ljava/lang/String;->isEmpty()Z
+
+    move-result v1
+
+    if-nez v1, :single_no_text
+
+    iget v2, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
+
+    add-float/2addr v2, v10
+
+    cmpl-float v3, v7, v2
+
+    if-eqz v3, :single_text_no_gap
+
+    const/high16 v2, 0x41100000    # 9.0f
+
+    mul-float/2addr v2, v9
+
+    mul-float/2addr v2, v13
+
+    add-float/2addr v7, v2
+
+    :single_text_no_gap
+    iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->singleName:Ljava/lang/String;
+
+    move v3, v7
+
+    iget v4, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
+
+    add-float/2addr v4, v11
+
+    iget v5, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
+
+    move-object/from16 v0, p0
+
+    move-object/from16 v1, p1
+
     invoke-direct/range {v0 .. v5}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawText(Landroid/graphics/Canvas;Ljava/lang/String;FFI)V
 
-    .line 718
     iget-object v1, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->text:Landroid/text/TextPaint;
 
     iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->singleName:Ljava/lang/String;
@@ -1207,167 +1231,169 @@
 
     move-result v1
 
-    add-float/2addr v3, v1
+    add-float/2addr v7, v1
 
-    move v2, v3
-
-    goto :goto_e4
-
-    :cond_e3
-    move v2, v4
-
-    .line 720
-    :goto_e4
+    :single_no_text
     invoke-virtual {p1}, Landroid/graphics/Canvas;->restore()V
 
-    .line 723
-    :goto_e7
-    iget v1, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
+    sub-float v7, v7, v10
 
-    invoke-static {v2, v11}, Ljava/lang/Math;->min(FF)F
+    goto :tail_draw
 
-    move-result v2
+    :tail_draw
+    invoke-static {v7, v12}, Ljava/lang/Math;->min(FF)F
 
-    invoke-static {v1, v2}, Ljava/lang/Math;->max(FF)F
+    move-result v0
 
-    move-result v1
+    iget v1, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
 
-    .line 724
-    invoke-virtual {v9}, Llocal/c17/groupedheader/PanelGroups$Frame;->hasWifi()Z
+    invoke-static {v1, v0}, Ljava/lang/Math;->max(FF)F
 
-    move-result v2
+    move-result v0
 
-    if-eqz v2, :cond_10f
+    move v7, v0
 
-    .line 725
-    iget v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->tailScale:F
+    iget-object v0, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->wifi:Landroid/graphics/Bitmap;
 
-    mul-float v3, v2, v12
+    if-eqz v0, :tail_no_wifi
 
-    add-float v4, v1, v3
+    iget v0, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->tailScale:F
 
-    iget v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiOffsetPx:F
+    const/high16 v1, 0x41100000    # 9.0f
 
-    add-float/2addr v4, v2
+    mul-float/2addr v0, v1
 
-    iget v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiActualScale:F
+    add-float/2addr v0, v7
+
+    iget v1, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiOffsetPx:F
+
+    add-float v1, v0, v1
+
+    move v11, v1
+
+    iget v0, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiActualScale:F
 
     const/high16 v1, 0x41c80000    # 25.0f
 
-    mul-float v5, v2, v1
+    mul-float/2addr v0, v1
 
-    .line 727
-    iget-object v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->wifi:Landroid/graphics/Bitmap;
+    move v13, v0
 
-    iget v6, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
+    iget-object v2, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->wifi:Landroid/graphics/Bitmap;
 
-    iget v7, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
+    iget v6, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
+
+    iget v1, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiOffsetYPx:F
+
+    add-float/2addr v6, v1
+
+    iget v7, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
 
     const/4 v3, 0x0
 
-    move-object v0, p0
+    move v4, v11
 
-    move-object v1, p1
+    move v5, v13
+
+    move-object/from16 v0, p0
+
+    move-object/from16 v1, p1
 
     invoke-direct/range {v0 .. v7}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawImage(Landroid/graphics/Canvas;Landroid/graphics/Bitmap;Landroid/graphics/Rect;FFFI)V
 
-    add-float v1, v4, v5
+    add-float v7, v11, v13
 
-    .line 730
-    :cond_10f
-    iget-boolean v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->vpn:Z
+    :tail_no_wifi
+    iget-boolean v0, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->vpn:Z
 
-    if-eqz v2, :cond_122
+    if-eqz v0, :after_tail
 
-    iget v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->tailScale:F
+    iget v0, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->tailScale:F
 
-    mul-float/2addr v2, v12
+    const/high16 v1, 0x41100000    # 9.0f
 
-    add-float/2addr v2, v1
+    mul-float/2addr v0, v1
 
-    iget v3, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->vpnOffsetPx:F
+    add-float/2addr v0, v7
 
-    add-float/2addr v2, v3
+    iget v1, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->vpnOffsetPx:F
 
-    iget v3, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
+    add-float/2addr v0, v1
+
+    move v2, v0
+
+    iget v3, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
+
+    iget v1, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->vpnOffsetYPx:F
+
+    add-float/2addr v3, v1
 
     iget v4, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->vpnActualScale:F
 
-    iget v5, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
+    iget v5, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->networkAlpha:I
 
-    move-object v0, p0
+    move-object/from16 v0, p0
 
-    move-object v1, p1
+    move-object/from16 v1, p1
 
     invoke-direct/range {v0 .. v5}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawVpn(Landroid/graphics/Canvas;FFFI)V
 
-    .line 732
-    :cond_122
-    invoke-virtual {p1}, Landroid/graphics/Canvas;->restore()V
+    :after_tail
+    :draw_battery
+    invoke-direct {p0, p1, v8}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawBattery(Landroid/graphics/Canvas;Llocal/c17/groupedheader/PanelGroups$Frame;)V
 
-    .line 734
-    :cond_125
-    invoke-direct {p0, p1, v9}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawBattery(Landroid/graphics/Canvas;Llocal/c17/groupedheader/PanelGroups$Frame;)V
+    iget-object v0, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->rotate:Llocal/c17/groupedheader/PanelGroups$LockMark;
 
-    .line 735
-    iget-object v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->rotate:Llocal/c17/groupedheader/PanelGroups$LockMark;
+    if-eqz v0, :no_lock
 
-    if-eqz v2, :cond_13e
+    iget v1, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
 
-    iget-object v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->rotate:Llocal/c17/groupedheader/PanelGroups$LockMark;
+    iget-boolean v2, v0, Llocal/c17/groupedheader/PanelGroups$LockMark;->below:Z
 
-    iget v3, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
+    if-eqz v2, :lock_y_ready
 
-    iget-object v4, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->rotate:Llocal/c17/groupedheader/PanelGroups$LockMark;
+    iget v2, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->pitch:F
 
-    iget-boolean v4, v4, Llocal/c17/groupedheader/PanelGroups$LockMark;->below:Z
+    add-float/2addr v1, v2
 
-    if-eqz v4, :cond_138
+    :lock_y_ready
+    iget v2, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->batteryAlpha:I
 
-    iget v10, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->pitch:F
+    invoke-direct {p0, p1, v0, v1, v2}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawLock(Landroid/graphics/Canvas;Llocal/c17/groupedheader/PanelGroups$LockMark;FI)V
 
-    :cond_138
-    add-float/2addr v3, v10
+    :no_lock
+    iget-object v0, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->below:Ljava/util/List;
 
-    iget v4, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->batteryAlpha:I
+    invoke-interface {v0}, Ljava/util/List;->iterator()Ljava/util/Iterator;
 
-    invoke-direct {p0, p1, v2, v3, v4}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawLock(Landroid/graphics/Canvas;Llocal/c17/groupedheader/PanelGroups$LockMark;FI)V
+    move-result-object v0
 
-    .line 736
-    :cond_13e
-    iget-object v2, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->below:Ljava/util/List;
+    :below_loop
+    invoke-interface {v0}, Ljava/util/Iterator;->hasNext()Z
 
-    invoke-interface {v2}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    move-result v1
 
-    move-result-object v2
+    if-eqz v1, :done
 
-    :goto_144
-    invoke-interface {v2}, Ljava/util/Iterator;->hasNext()Z
+    invoke-interface {v0}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
-    move-result v3
+    move-result-object v1
 
-    if-eqz v3, :cond_15b
+    check-cast v1, Llocal/c17/groupedheader/PanelGroups$Glyph;
 
-    invoke-interface {v2}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    iget v2, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
 
-    move-result-object v3
+    iget v3, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->pitch:F
 
-    check-cast v3, Llocal/c17/groupedheader/PanelGroups$Glyph;
+    add-float/2addr v2, v3
 
-    iget v4, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
+    iget v3, v8, Llocal/c17/groupedheader/PanelGroups$Frame;->batteryAlpha:I
 
-    iget v5, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->pitch:F
+    invoke-direct {p0, p1, v1, v2, v3}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawGlyph(Landroid/graphics/Canvas;Llocal/c17/groupedheader/PanelGroups$Glyph;FI)V
 
-    add-float/2addr v4, v5
+    goto :below_loop
 
-    iget v5, v9, Llocal/c17/groupedheader/PanelGroups$Frame;->batteryAlpha:I
-
-    invoke-direct {p0, p1, v3, v4, v5}, Llocal/c17/groupedheader/PanelGroups$Strip;->drawGlyph(Landroid/graphics/Canvas;Llocal/c17/groupedheader/PanelGroups$Glyph;FI)V
-
-    goto :goto_144
-
-    :cond_15b
-    :goto_15b
+    :done
     return-void
 .end method
 
@@ -1479,14 +1505,13 @@
 .end method
 
 .method update(Llocal/c17/groupedheader/PanelGroups$Frame;)V
-    .registers 14
+    .registers 16
 
-    .line 664
     sget v0, Llocal/c17/groupedheader/PanelGroups;->layoutRevision:I
 
     iget v1, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->revision:I
 
-    if-ne v0, v1, :cond_8
+    if-ne v0, v1, :recompute
 
     iget-object v0, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->frame:Llocal/c17/groupedheader/PanelGroups$Frame;
 
@@ -1494,17 +1519,15 @@
 
     move-result v0
 
-    if-eqz v0, :cond_8
+    if-eqz v0, :recompute
 
     return-void
 
-    :cond_8
+    :recompute
     sget v0, Llocal/c17/groupedheader/PanelGroups;->layoutRevision:I
 
     iput v0, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->revision:I
 
-    .line 665
-    :cond_9
     iget v0, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->networkRight:F
 
     iget v1, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->left:F
@@ -1517,137 +1540,125 @@
 
     move-result v0
 
-    .line 666
+    sget v8, Llocal/c17/groupedheader/PanelGroups;->mobileScale:F
+
+    const/4 v2, 0x0
+
     invoke-virtual {p1}, Llocal/c17/groupedheader/PanelGroups$Frame;->hasWifi()Z
 
-    move-result v2
+    move-result v1
 
-    iget-boolean v3, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->vpn:Z
+    if-eqz v1, :no_wifi_pref
 
-    if-eqz v2, :cond_12
+    const/high16 v3, 0x42080000    # 34.0f
 
-    const/high16 v4, 0x42080000    # 34.0f
+    sget v4, Llocal/c17/groupedheader/PanelGroups;->wifiScale:F
 
-    sget v5, Llocal/c17/groupedheader/PanelGroups;->wifiScale:F
+    mul-float/2addr v3, v4
 
-    mul-float/2addr v4, v5
+    move v2, v3
 
-    goto :goto_13
+    :no_wifi_pref
+    iget-boolean v1, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->vpn:Z
 
-    :cond_12
-    const/4 v4, 0x0
+    if-eqz v1, :no_vpn_pref
 
-    :goto_13
-    if-eqz v3, :cond_19
+    const/high16 v3, 0x424c0000    # 51.0f
 
-    const/high16 v5, 0x424c0000    # 51.0f
+    sget v4, Llocal/c17/groupedheader/PanelGroups;->vpnScale:F
 
-    sget v6, Llocal/c17/groupedheader/PanelGroups;->vpnScale:F
+    mul-float/2addr v3, v4
 
-    mul-float/2addr v5, v6
+    add-float/2addr v2, v3
 
-    goto :goto_1a
+    :no_vpn_pref
+    iget v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
 
-    :cond_19
-    const/4 v5, 0x0
+    mul-float/2addr v2, v4
 
-    :goto_1a
-    add-float/2addr v4, v5
+    iget-object v1, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->pair:Llocal/c17/groupedheader/DualSubscriptions$Pair;
 
-    move v2, v4
+    if-eqz v1, :single_network_width
 
-    iget v3, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
-
-    mul-float/2addr v2, v3
-
-    .line 667
-    iget-object v3, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->pair:Llocal/c17/groupedheader/DualSubscriptions$Pair;
-
-    if-nez v3, :cond_26
-
-    move v3, v1
-
-    goto :goto_32
-
-    :cond_26
-    iget-boolean v3, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->twoSims:Z
-
-    if-eqz v3, :cond_2d
+    iget-boolean v1, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->twoSims:Z
 
     const/high16 v3, 0x42ee0000    # 119.0f
 
-    goto :goto_2f
+    if-nez v1, :dual_width
 
-    :cond_2d
     const/high16 v3, 0x42980000    # 76.0f
 
-    :goto_2f
+    :dual_width
     iget v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
 
     mul-float/2addr v3, v4
 
-    .line 668
-    :goto_32
-    iget-object v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->pair:Llocal/c17/groupedheader/DualSubscriptions$Pair;
+    mul-float/2addr v3, v8
 
-    if-nez v4, :cond_61
+    goto :network_width_ready
 
-    .line 669
-    iget-object v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->airplane:Landroid/graphics/Bitmap;
+    :single_network_width
+    const/4 v3, 0x0
 
-    if-eqz v4, :cond_40
+    iget-object v1, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->airplane:Landroid/graphics/Bitmap;
+
+    if-eqz v1, :no_airplane_width
 
     const/high16 v4, 0x41c00000    # 24.0f
 
     iget v5, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
 
-    mul-float/2addr v5, v4
+    mul-float/2addr v4, v5
 
-    add-float/2addr v3, v5
+    mul-float/2addr v4, v8
 
-    .line 670
-    :cond_40
-    iget-object v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->network:Ljava/util/List;
+    add-float/2addr v3, v4
 
-    invoke-interface {v4}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+    :no_airplane_width
+    iget-object v1, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->network:Ljava/util/List;
+
+    invoke-interface {v1}, Ljava/util/List;->iterator()Ljava/util/Iterator;
+
+    move-result-object v1
+
+    :width_loop
+    invoke-interface {v1}, Ljava/util/Iterator;->hasNext()Z
+
+    move-result v4
+
+    if-eqz v4, :network_width_ready
+
+    invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
 
     move-result-object v4
 
-    :goto_46
-    invoke-interface {v4}, Ljava/util/Iterator;->hasNext()Z
+    check-cast v4, Llocal/c17/groupedheader/HeaderGlyph;
 
-    move-result v5
+    iget-object v4, v4, Llocal/c17/groupedheader/HeaderGlyph;->ink:Landroid/graphics/Rect;
 
-    if-eqz v5, :cond_61
+    invoke-virtual {v4}, Landroid/graphics/Rect;->width()I
 
-    invoke-interface {v4}, Ljava/util/Iterator;->next()Ljava/lang/Object;
+    move-result v4
 
-    move-result-object v5
+    int-to-float v4, v4
 
-    check-cast v5, Llocal/c17/groupedheader/HeaderGlyph;
+    mul-float/2addr v4, v8
 
-    iget-object v5, v5, Llocal/c17/groupedheader/HeaderGlyph;->ink:Landroid/graphics/Rect;
+    const/high16 v5, 0x41100000    # 9.0f
 
-    invoke-virtual {v5}, Landroid/graphics/Rect;->width()I
+    iget v6, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
 
-    move-result v5
+    mul-float/2addr v5, v6
 
-    int-to-float v5, v5
+    mul-float/2addr v5, v8
 
-    const/high16 v6, 0x41100000    # 9.0f
+    add-float/2addr v4, v5
 
-    iget v7, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
+    add-float/2addr v3, v4
 
-    mul-float/2addr v7, v6
+    goto :width_loop
 
-    add-float/2addr v5, v7
-
-    add-float/2addr v3, v5
-
-    goto :goto_46
-
-    .line 672
-    :cond_61
+    :network_width_ready
     invoke-static {v2, v0, v3}, Llocal/c17/groupedheader/HeaderLayout;->tailScale(FFF)F
 
     move-result v2
@@ -1660,15 +1671,15 @@
 
     sget v4, Llocal/c17/groupedheader/PanelGroups;->wifiScale:F
 
-    mul-float v4, v2, v4
+    mul-float v5, v2, v4
 
-    iput v4, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiActualScale:F
+    iput v5, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiActualScale:F
 
     sget v4, Llocal/c17/groupedheader/PanelGroups;->vpnScale:F
 
-    mul-float v4, v2, v4
+    mul-float v5, v2, v4
 
-    iput v4, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->vpnActualScale:F
+    iput v5, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->vpnActualScale:F
 
     invoke-virtual {p0}, Llocal/c17/groupedheader/PanelGroups$Strip;->getResources()Landroid/content/res/Resources;
 
@@ -1686,104 +1697,100 @@
 
     iput v5, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiOffsetPx:F
 
+    sget v5, Llocal/c17/groupedheader/PanelGroups;->wifiOffsetYDp:F
+
+    mul-float/2addr v5, v4
+
+    iput v5, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiOffsetYPx:F
+
     sget v5, Llocal/c17/groupedheader/PanelGroups;->vpnOffsetDp:F
 
     mul-float/2addr v5, v4
 
     iput v5, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->vpnOffsetPx:F
 
-    .line 673
-    const/4 v2, 0x0
+    sget v5, Llocal/c17/groupedheader/PanelGroups;->vpnOffsetYDp:F
+
+    mul-float/2addr v5, v4
+
+    iput v5, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->vpnOffsetYPx:F
+
+    const/4 v5, 0x0
 
     invoke-virtual {p1}, Llocal/c17/groupedheader/PanelGroups$Frame;->hasWifi()Z
 
     move-result v4
 
-    if-eqz v4, :cond_66
+    if-eqz v4, :no_tail_wifi
+
+    const/high16 v4, 0x41100000    # 9.0f
+
+    mul-float/2addr v4, v2
+
+    add-float/2addr v5, v4
 
     const/high16 v4, 0x41c80000    # 25.0f
 
-    iget v5, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiActualScale:F
+    iget v6, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiActualScale:F
 
-    mul-float/2addr v4, v5
+    mul-float/2addr v4, v6
 
-    add-float/2addr v2, v4
+    add-float/2addr v5, v4
 
     iget v4, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->wifiOffsetPx:F
 
-    const/4 v5, 0x0
+    const/4 v6, 0x0
 
-    invoke-static {v5, v4}, Ljava/lang/Math;->max(FF)F
+    invoke-static {v6, v4}, Ljava/lang/Math;->max(FF)F
 
     move-result v4
 
-    add-float/2addr v2, v4
+    add-float/2addr v5, v4
 
-    :cond_66
+    :no_tail_wifi
     iget-boolean v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->vpn:Z
 
-    if-eqz v4, :cond_6a
+    if-eqz v4, :no_tail_vpn
 
-    const/high16 v4, 0x42480000    # 50.0f
+    const/high16 v4, 0x41100000    # 9.0f
 
-    iget v5, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->vpnActualScale:F
+    mul-float/2addr v4, v2
 
-    mul-float/2addr v4, v5
+    add-float/2addr v5, v4
 
-    add-float/2addr v2, v4
+    const/high16 v4, 0x42280000    # 42.0f
+
+    iget v6, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->vpnActualScale:F
+
+    mul-float/2addr v4, v6
+
+    add-float/2addr v5, v4
 
     iget v4, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->vpnOffsetPx:F
 
-    const/4 v5, 0x0
+    const/4 v6, 0x0
 
-    invoke-static {v5, v4}, Ljava/lang/Math;->max(FF)F
-
-    move-result v4
-
-    add-float/2addr v2, v4
-
-    :cond_6a
-    invoke-virtual {p1}, Llocal/c17/groupedheader/PanelGroups$Frame;->hasWifi()Z
+    invoke-static {v6, v4}, Ljava/lang/Math;->max(FF)F
 
     move-result v4
 
-    if-nez v4, :cond_6f
+    add-float/2addr v5, v4
 
-    iget-boolean v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->vpn:Z
+    :no_tail_vpn
+    iput v5, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->tailWidth:F
 
-    if-nez v4, :cond_6f
+    iget-object v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->pair:Llocal/c17/groupedheader/DualSubscriptions$Pair;
 
-    goto :goto_70
+    if-eqz v4, :single_prepare
 
-    :cond_6f
-    add-float/2addr v2, v12
+    iget v7, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
 
-    :goto_70
-    invoke-virtual {p1}, Llocal/c17/groupedheader/PanelGroups$Frame;->hasWifi()Z
+    mul-float/2addr v7, v8
 
-    move-result v4
+    div-float v9, v0, v7
 
-    if-eqz v4, :cond_75
+    div-float v10, v5, v7
 
-    iget-boolean v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->vpn:Z
-
-    if-eqz v4, :cond_75
-
-    add-float/2addr v2, v12
-
-    :cond_75
-    iget v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
-
-    mul-float/2addr v2, v4
-
-    iput v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->tailWidth:F
-
-    .line 674
-    iget-object v2, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->pair:Llocal/c17/groupedheader/DualSubscriptions$Pair;
-
-    if-eqz v2, :cond_97
-
-    .line 675
     iget-object v4, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->dual:Llocal/c17/groupedheader/DualNetwork;
 
     iget-object v5, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->pair:Llocal/c17/groupedheader/DualSubscriptions$Pair;
@@ -1794,84 +1801,68 @@
 
     iget-object v8, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->carrier2:Ljava/lang/String;
 
-    iget v1, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
-
-    div-float v9, v0, v1
-
-    iget v0, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->tailWidth:F
-
-    iget v1, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
-
-    div-float v10, v0, v1
-
     iget-boolean v11, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->twoSims:Z
 
     invoke-virtual/range {v4 .. v11}, Llocal/c17/groupedheader/DualNetwork;->prepare(Llocal/c17/groupedheader/DualSubscriptions$Pair;Ljava/util/Locale;Ljava/lang/String;Ljava/lang/String;FFZ)V
 
-    goto :goto_c7
+    goto :finish
 
-    .line 677
-    :cond_97
-    iget v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->tailWidth:F
-
-    sub-float/2addr v0, v2
+    :single_prepare
+    sub-float/2addr v0, v5
 
     sub-float/2addr v0, v3
 
-    .line 678
-    iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->text:Landroid/text/TextPaint;
+    const/4 v1, 0x0
 
-    const/high16 v3, 0x41a00000    # 20.0f
-
-    iget v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
-
-    mul-float/2addr v4, v3
-
-    invoke-virtual {v2, v4}, Landroid/text/TextPaint;->setTextSize(F)V
-
-    .line 679
-    iget-object v2, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->carrier:Ljava/lang/String;
-
-    const/16 v3, 0xa
-
-    const/16 v4, 0x20
-
-    invoke-virtual {v2, v3, v4}, Ljava/lang/String;->replace(CC)Ljava/lang/String;
-
-    move-result-object v2
-
-    const/16 v3, 0xd
-
-    invoke-virtual {v2, v3, v4}, Ljava/lang/String;->replace(CC)Ljava/lang/String;
-
-    move-result-object v2
-
-    iget-object v3, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->text:Landroid/text/TextPaint;
-
-    .line 680
     invoke-static {v1, v0}, Ljava/lang/Math;->max(FF)F
 
     move-result v0
 
-    sget-object v1, Landroid/text/TextUtils$TruncateAt;->END:Landroid/text/TextUtils$TruncateAt;
+    const/high16 v1, 0x41a00000    # 20.0f
 
-    .line 679
-    invoke-static {v2, v3, v0, v1}, Landroid/text/TextUtils;->ellipsize(Ljava/lang/CharSequence;Landroid/text/TextPaint;FLandroid/text/TextUtils$TruncateAt;)Ljava/lang/CharSequence;
+    iget v4, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
+
+    mul-float/2addr v1, v4
+
+    mul-float/2addr v1, v8
+
+    iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->text:Landroid/text/TextPaint;
+
+    invoke-virtual {v2, v1}, Landroid/text/TextPaint;->setTextSize(F)V
+
+    iget-object v1, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->carrier:Ljava/lang/String;
+
+    const/16 v4, 0xa
+
+    const/16 v5, 0x20
+
+    invoke-virtual {v1, v4, v5}, Ljava/lang/String;->replace(CC)Ljava/lang/String;
+
+    move-result-object v1
+
+    const/16 v4, 0xd
+
+    invoke-virtual {v1, v4, v5}, Ljava/lang/String;->replace(CC)Ljava/lang/String;
+
+    move-result-object v1
+
+    iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->text:Landroid/text/TextPaint;
+
+    sget-object v4, Landroid/text/TextUtils$TruncateAt;->END:Landroid/text/TextUtils$TruncateAt;
+
+    invoke-static {v1, v2, v0, v4}, Landroid/text/TextUtils;->ellipsize(Ljava/lang/CharSequence;Landroid/text/TextPaint;FLandroid/text/TextUtils$TruncateAt;)Ljava/lang/CharSequence;
 
     move-result-object v0
 
-    .line 680
     invoke-interface {v0}, Ljava/lang/CharSequence;->toString()Ljava/lang/String;
 
     move-result-object v0
 
     iput-object v0, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->singleName:Ljava/lang/String;
 
-    .line 682
-    :goto_c7
+    :finish
     iput-object p1, p0, Llocal/c17/groupedheader/PanelGroups$Strip;->frame:Llocal/c17/groupedheader/PanelGroups$Frame;
 
-    .line 683
     invoke-virtual {p0}, Llocal/c17/groupedheader/PanelGroups$Strip;->invalidate()V
 
     invoke-virtual {p0}, Llocal/c17/groupedheader/PanelGroups$Strip;->postInvalidateOnAnimation()V

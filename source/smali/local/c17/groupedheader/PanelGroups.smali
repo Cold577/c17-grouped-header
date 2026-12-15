@@ -26,9 +26,13 @@
 
 .field private static volatile hostBattery:Z
 
+.field static volatile hostBatteryActive:Z
+
 .field private static volatile insetDp:I
 
 .field static volatile mobileOffsetDp:F
+
+.field static volatile mobileOffsetYDp:F
 
 .field static volatile mobileScale:F
 
@@ -44,9 +48,13 @@
 
 .field static volatile vpnOffsetDp:F
 
+.field static volatile vpnOffsetYDp:F
+
 .field static volatile vpnScale:F
 
 .field static volatile wifiOffsetDp:F
+
+.field static volatile wifiOffsetYDp:F
 
 .field static volatile wifiScale:F
 
@@ -625,6 +633,10 @@
 
     .line 529
     :cond_5
+    const/4 v0, 0x0
+
+    sput-boolean v0, Llocal/c17/groupedheader/PanelGroups;->hostBatteryActive:Z
+
     new-instance p1, Ljava/util/ArrayList;
 
     iget-object v0, p0, Llocal/c17/groupedheader/PanelGroups;->opacity:Ljava/util/Map;
@@ -912,9 +924,11 @@
 .end method
 
 .method private hideNativeOverlaps(Landroid/widget/LinearLayout;)V
-    .registers 6
+    .registers 8
 
     const/4 v0, 0x0
+
+    sput-boolean v0, Llocal/c17/groupedheader/PanelGroups;->hostBatteryActive:Z
 
     const-string v1, "qs_clock_container"
 
@@ -945,21 +959,72 @@
 
     if-eqz v2, :cond_hide_status
 
-    instance-of v2, v1, Landroid/view/ViewGroup;
+    const/4 v2, 0x0
 
-    if-nez v2, :cond_hide_status
+    const-string v3, "batteryRemainingIcon"
 
-    const-string v2, "batteryRemainingIcon"
+    invoke-static {v1, v3}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
 
-    invoke-static {v1, v2}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
+    move-result-object v2
+
+    if-nez v2, :find_battery_in_quick
+
+    goto :found_host_battery
+
+    :find_battery_in_quick
+    const-string v3, "quick_qs_status_icons"
+
+    invoke-static {p1, v3}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
+
+    move-result-object v3
+
+    if-nez v3, :find_battery_in_root
+
+    const-string v4, "batteryRemainingIcon"
+
+    invoke-static {v3, v4}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
+
+    move-result-object v2
+
+    if-nez v2, :find_battery_in_root
+
+    goto :found_host_battery
+
+    :find_battery_in_root
+    move-object v3, p1
+
+    const-string v4, "batteryRemainingIcon"
+
+    invoke-static {v3, v4}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
 
     move-result-object v2
 
     if-eqz v2, :cond_hide_status
 
+    :found_host_battery
+    instance-of v3, v1, Landroid/view/ViewGroup;
+
+    if-nez v3, :hide_status_view
+
     check-cast v1, Landroid/view/ViewGroup;
 
     invoke-direct {p0, v1, v2}, Llocal/c17/groupedheader/PanelGroups;->hideNativeIconsExcept(Landroid/view/ViewGroup;Landroid/view/View;)V
+
+    goto :mark_host_battery
+
+    :hide_status_view
+    iget-object v3, p0, Llocal/c17/groupedheader/PanelGroups;->wantedOpacity:Ljava/util/Map;
+
+    invoke-static {v0}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+
+    move-result-object v4
+
+    invoke-interface {v3, v1, v4}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
+
+    :mark_host_battery
+    const/4 v2, 0x1
+
+    sput-boolean v2, Llocal/c17/groupedheader/PanelGroups;->hostBatteryActive:Z
 
     goto :cond_status
 
@@ -1841,7 +1906,13 @@
 
     move-result-object v14
 
-    if-eqz v14, :cond_8e2
+    if-nez v14, :cond_sample_ready
+
+    sget-boolean v15, Llocal/c17/groupedheader/PanelGroups;->hostBattery:Z
+
+    if-eqz v15, :goto_8e2
+
+    :cond_sample_ready
 
     .line 145
     invoke-virtual {v5}, Landroid/view/View;->isShown()Z
@@ -2897,12 +2968,20 @@
 
     move-object/from16 v25, v10
 
+    if-eqz v9, :no_percent_sample
+
     iget-object v10, v9, Llocal/c17/groupedheader/BatteryPresentation$Sample;->percent:Ljava/lang/String;
 
     invoke-virtual {v6, v10}, Landroid/text/TextPaint;->measureText(Ljava/lang/String;)F
 
     move-result v6
 
+    goto :percent_measured
+
+    :no_percent_sample
+    const/4 v6, 0x0
+
+    :percent_measured
     move-object/from16 v55, v9
 
     float-to-double v9, v6
@@ -4491,6 +4570,7 @@
     .registers 2
 
     .line 99
+    :try_start_0
     iget-object p0, p0, Llocal/c17/groupedheader/PanelGroups;->listeners:Ljava/util/Map;
 
     invoke-interface {p0}, Ljava/util/Map;->keySet()Ljava/util/Set;
@@ -4521,6 +4601,18 @@
     goto :goto_a
 
     :cond_1a
+    :try_end_0
+    .catch Ljava/lang/RuntimeException; {:try_start_0 .. :try_end_0} :catch_0
+    .catch Ljava/lang/LinkageError; {:try_start_0 .. :try_end_0} :catch_0
+    .catch Ljava/lang/AssertionError; {:try_start_0 .. :try_end_0} :catch_0
+
+    return-void
+
+    :catch_0
+    move-exception v0
+
+    invoke-static {v0}, Llocal/c17/groupedheader/CrashGuard;->fault(Ljava/lang/Throwable;)V
+
     return-void
 .end method
 
@@ -4578,9 +4670,13 @@
 .end method
 
 .method static setBatteryHost(Z)V
-    .registers 1
+    .registers 2
 
     sput-boolean p0, Llocal/c17/groupedheader/PanelGroups;->hostBattery:Z
+
+    const/4 v0, 0x0
+
+    sput-boolean v0, Llocal/c17/groupedheader/PanelGroups;->hostBatteryActive:Z
 
     return-void
 .end method
@@ -4598,20 +4694,26 @@
     return-void
 .end method
 
-.method static setControlLayout(FFFFFF)V
-    .registers 6
+.method static setControlLayout(FFFFFFFFF)V
+    .registers 9
 
     sput p0, Llocal/c17/groupedheader/PanelGroups;->mobileScale:F
 
     sput p1, Llocal/c17/groupedheader/PanelGroups;->mobileOffsetDp:F
 
-    sput p2, Llocal/c17/groupedheader/PanelGroups;->wifiScale:F
+    sput p2, Llocal/c17/groupedheader/PanelGroups;->mobileOffsetYDp:F
 
-    sput p3, Llocal/c17/groupedheader/PanelGroups;->wifiOffsetDp:F
+    sput p3, Llocal/c17/groupedheader/PanelGroups;->wifiScale:F
 
-    sput p4, Llocal/c17/groupedheader/PanelGroups;->vpnScale:F
+    sput p4, Llocal/c17/groupedheader/PanelGroups;->wifiOffsetDp:F
 
-    sput p5, Llocal/c17/groupedheader/PanelGroups;->vpnOffsetDp:F
+    sput p5, Llocal/c17/groupedheader/PanelGroups;->wifiOffsetYDp:F
+
+    sput p6, Llocal/c17/groupedheader/PanelGroups;->vpnScale:F
+
+    sput p7, Llocal/c17/groupedheader/PanelGroups;->vpnOffsetDp:F
+
+    sput p8, Llocal/c17/groupedheader/PanelGroups;->vpnOffsetYDp:F
 
     sget p0, Llocal/c17/groupedheader/PanelGroups;->layoutRevision:I
 
@@ -5058,6 +5160,8 @@
 
     .line 551
     iput-boolean v0, p0, Llocal/c17/groupedheader/PanelGroups;->enabled:Z
+
+    sput-boolean v0, Llocal/c17/groupedheader/PanelGroups;->hostBatteryActive:Z
 
     .line 552
     invoke-virtual {p0}, Llocal/c17/groupedheader/PanelGroups;->restore()V

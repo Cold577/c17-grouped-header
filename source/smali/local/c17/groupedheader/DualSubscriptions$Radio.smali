@@ -300,6 +300,8 @@
 .method public onActiveDataSubscriptionIdChanged(I)V
     .registers 3
 
+    :try_start_1629
+
     .line 249
     iget-object v0, p0, Llocal/c17/groupedheader/DualSubscriptions$Radio;->owner:Llocal/c17/groupedheader/DualSubscriptions$Watch;
 
@@ -337,11 +339,26 @@
     invoke-virtual {p1}, Llocal/c17/groupedheader/DualSubscriptions$Watch;->emit()V
 
     .line 253
+    :try_end_1629
+    .catch Ljava/lang/RuntimeException; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/LinkageError; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/AssertionError; {:try_start_1629 .. :try_end_1629} :catch_1629
+
     return-void
+
+    :catch_1629
+    move-exception v0
+
+    invoke-static {v0}, Llocal/c17/groupedheader/CrashGuard;->fault(Ljava/lang/Throwable;)V
+
+    return-void
+
 .end method
 
 .method public onDisplayInfoChanged(Landroid/telephony/TelephonyDisplayInfo;)V
     .registers 3
+
+    :try_start_1629
 
     .line 244
     invoke-virtual {p1}, Landroid/telephony/TelephonyDisplayInfo;->getNetworkType()I
@@ -363,11 +380,26 @@
     invoke-virtual {p1}, Llocal/c17/groupedheader/DualSubscriptions$Watch;->emit()V
 
     .line 247
+    :try_end_1629
+    .catch Ljava/lang/RuntimeException; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/LinkageError; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/AssertionError; {:try_start_1629 .. :try_end_1629} :catch_1629
+
     return-void
+
+    :catch_1629
+    move-exception v0
+
+    invoke-static {v0}, Llocal/c17/groupedheader/CrashGuard;->fault(Ljava/lang/Throwable;)V
+
+    return-void
+
 .end method
 
 .method public onServiceStateChanged(Landroid/telephony/ServiceState;)V
-    .registers 2
+    .registers 3
+
+    :try_start_1629
 
     .line 241
     iput-object p1, p0, Llocal/c17/groupedheader/DualSubscriptions$Radio;->state:Landroid/telephony/ServiceState;
@@ -376,11 +408,26 @@
 
     invoke-virtual {p1}, Llocal/c17/groupedheader/DualSubscriptions$Watch;->emit()V
 
+    :try_end_1629
+    .catch Ljava/lang/RuntimeException; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/LinkageError; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/AssertionError; {:try_start_1629 .. :try_end_1629} :catch_1629
+
     return-void
+
+    :catch_1629
+    move-exception v0
+
+    invoke-static {v0}, Llocal/c17/groupedheader/CrashGuard;->fault(Ljava/lang/Throwable;)V
+
+    return-void
+
 .end method
 
 .method public onSignalStrengthsChanged(Landroid/telephony/SignalStrength;)V
-    .registers 2
+    .registers 3
+
+    :try_start_1629
 
     .line 242
     invoke-virtual {p1}, Landroid/telephony/SignalStrength;->getLevel()I
@@ -393,7 +440,20 @@
 
     invoke-virtual {p1}, Llocal/c17/groupedheader/DualSubscriptions$Watch;->emit()V
 
+    :try_end_1629
+    .catch Ljava/lang/RuntimeException; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/LinkageError; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/AssertionError; {:try_start_1629 .. :try_end_1629} :catch_1629
+
     return-void
+
+    :catch_1629
+    move-exception v0
+
+    invoke-static {v0}, Llocal/c17/groupedheader/CrashGuard;->fault(Ljava/lang/Throwable;)V
+
+    return-void
+
 .end method
 
 .method start()V

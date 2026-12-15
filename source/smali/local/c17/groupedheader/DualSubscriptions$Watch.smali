@@ -360,6 +360,8 @@
 .method synthetic lambda$publish$0$local-c17-groupedheader-DualSubscriptions$Watch(Llocal/c17/groupedheader/DualSubscriptions$Pair;)V
     .registers 3
 
+    :try_start_1629
+
     .line 163
     iget-object v0, p0, Llocal/c17/groupedheader/DualSubscriptions$Watch;->this$0:Llocal/c17/groupedheader/DualSubscriptions;
 
@@ -404,7 +406,20 @@
 
     .line 167
     :cond_27
+    :try_end_1629
+    .catch Ljava/lang/RuntimeException; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/LinkageError; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/AssertionError; {:try_start_1629 .. :try_end_1629} :catch_1629
+
     return-void
+
+    :catch_1629
+    move-exception v0
+
+    invoke-static {v0}, Llocal/c17/groupedheader/CrashGuard;->fault(Ljava/lang/Throwable;)V
+
+    return-void
+
 .end method
 
 .method publish(Llocal/c17/groupedheader/DualSubscriptions$Pair;)V
@@ -662,6 +677,8 @@
     invoke-virtual {p0}, Llocal/c17/groupedheader/DualSubscriptions$Watch;->emit()V
     :try_end_bc
     .catch Ljava/lang/RuntimeException; {:try_start_6 .. :try_end_bc} :catch_bd
+    .catch Ljava/lang/LinkageError; {:try_start_6 .. :try_end_bc} :catch_bd
+    .catch Ljava/lang/AssertionError; {:try_start_6 .. :try_end_bc} :catch_bd
 
     .line 150
     goto :goto_c7
@@ -725,6 +742,8 @@
     invoke-virtual {p0}, Llocal/c17/groupedheader/DualSubscriptions$Watch;->refresh()V
     :try_end_24
     .catch Ljava/lang/RuntimeException; {:try_start_10 .. :try_end_24} :catch_25
+    .catch Ljava/lang/LinkageError; {:try_start_10 .. :try_end_24} :catch_25
+    .catch Ljava/lang/AssertionError; {:try_start_10 .. :try_end_24} :catch_25
 
     .line 115
     goto :goto_30

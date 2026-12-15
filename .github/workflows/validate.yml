@@ -38,7 +38,7 @@ jobs:
         run: python vendor/c17-spec/pack.py build plugins/local.c17.grouped-header --out dist
 
       - name: Inspect generated package
-        run: python vendor/c17-spec/pack.py inspect dist/local.c17.grouped-header-50.zip
+        run: python vendor/c17-spec/pack.py inspect dist/local.c17.grouped-header-53.zip
 
       - name: Verify committed DEX hash
         shell: bash
@@ -76,6 +76,6 @@ jobs:
         with:
           name: c17-grouped-header
           path: |
-            dist/local.c17.grouped-header-50.zip
-            dist/local.c17.grouped-header-50.zip.sha256
+            dist/local.c17.grouped-header-53.zip
+            dist/local.c17.grouped-header-53.zip.sha256
           if-no-files-found: error

@@ -43,6 +43,8 @@
 .method public onRegistered(Landroid/telephony/ims/ImsRegistrationAttributes;)V
     .registers 6
 
+    :try_start_1629
+
     .line 198
     iget-object v0, p0, Llocal/c17/groupedheader/DualSubscriptions$Radio$1;->this$0:Llocal/c17/groupedheader/DualSubscriptions$Radio;
 
@@ -87,11 +89,26 @@
     invoke-virtual {p1}, Llocal/c17/groupedheader/DualSubscriptions$Watch;->emit()V
 
     .line 202
+    :try_end_1629
+    .catch Ljava/lang/RuntimeException; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/LinkageError; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/AssertionError; {:try_start_1629 .. :try_end_1629} :catch_1629
+
     return-void
+
+    :catch_1629
+    move-exception v0
+
+    invoke-static {v0}, Llocal/c17/groupedheader/CrashGuard;->fault(Ljava/lang/Throwable;)V
+
+    return-void
+
 .end method
 
 .method public onUnregistered(Landroid/telephony/ims/ImsReasonInfo;)V
     .registers 3
+
+    :try_start_1629
 
     .line 204
     iget-object p1, p0, Llocal/c17/groupedheader/DualSubscriptions$Radio$1;->this$0:Llocal/c17/groupedheader/DualSubscriptions$Radio;
@@ -108,5 +125,18 @@
     invoke-virtual {p1}, Llocal/c17/groupedheader/DualSubscriptions$Watch;->emit()V
 
     .line 206
+    :try_end_1629
+    .catch Ljava/lang/RuntimeException; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/LinkageError; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/AssertionError; {:try_start_1629 .. :try_end_1629} :catch_1629
+
     return-void
+
+    :catch_1629
+    move-exception v0
+
+    invoke-static {v0}, Llocal/c17/groupedheader/CrashGuard;->fault(Ljava/lang/Throwable;)V
+
+    return-void
+
 .end method

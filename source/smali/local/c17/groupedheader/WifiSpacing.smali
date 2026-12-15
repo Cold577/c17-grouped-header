@@ -2258,10 +2258,10 @@
     return-void
 .end method
 
-.method public static setControlLayout(FFFFFF)V
-    .registers 6
+.method public static setControlLayout(FFFFFFFFF)V
+    .registers 9
 
-    invoke-static/range {p0 .. p5}, Llocal/c17/groupedheader/PanelGroups;->setControlLayout(FFFFFF)V
+    invoke-static/range {p0 .. p8}, Llocal/c17/groupedheader/PanelGroups;->setControlLayout(FFFFFFFFF)V
 
     return-void
 .end method

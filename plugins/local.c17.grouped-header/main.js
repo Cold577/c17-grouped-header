@@ -1,8 +1,8 @@
 var plugin = {
   "id": "local.c17.grouped-header",
   "name": "一键控制中心ios顶部布局还原",
-  "version": "1.6.27",
-  "versionCode": 50,
+  "version": "1.6.30",
+  "versionCode": 53,
   "apiVersion": 2,
   "description": "控制中心顶部：单卡和双卡使用分档信号素材，首行保留蜂窝网络制式并追加 Wi-Fi 和 VPN；隐藏顶栏所有原生重叠残留；修复首次展开不绘制；勿扰使用月牙，响铃不显示，震动和静音使用各自图标；可单独定位圆形加号与电源菜单按钮，可切换宿主原生电池，并可自行关闭防崩保护。",
   "author": "Cold577",
@@ -202,6 +202,21 @@ plugin.ui = [
   },
   {
     "type": "slider",
+    "key": "mobile_offset_y",
+    "title": "蜂窝信号上下偏移",
+    "min": -48,
+    "max": 48,
+    "step": 1,
+    "unit": "dp",
+    "default": 0,
+    "section": "features",
+    "description": "负值向上，正值向下；只移动蜂窝信号。",
+    "groupPath": [
+       "控件布局"
+    ]
+  },
+  {
+    "type": "slider",
     "key": "wifi_scale",
     "title": "Wi-Fi 大小",
     "min": 50,
@@ -232,6 +247,21 @@ plugin.ui = [
   },
   {
     "type": "slider",
+    "key": "wifi_offset_y",
+    "title": "Wi-Fi 上下偏移",
+    "min": -48,
+    "max": 48,
+    "step": 1,
+    "unit": "dp",
+    "default": 0,
+    "section": "features",
+    "description": "负值向上，正值向下；只移动 Wi-Fi 图标。",
+    "groupPath": [
+       "控件布局"
+    ]
+  },
+  {
+    "type": "slider",
     "key": "vpn_scale",
     "title": "VPN 大小",
     "min": 50,
@@ -258,6 +288,21 @@ plugin.ui = [
     "description": "负值向左，正值向右；只移动 VPN。",
     "groupPath": [
       "控件布局"
+    ]
+  },
+  {
+    "type": "slider",
+    "key": "vpn_offset_y",
+    "title": "VPN 上下偏移",
+    "min": -48,
+    "max": 48,
+    "step": 1,
+    "unit": "dp",
+    "default": 0,
+    "section": "features",
+    "description": "负值向上，正值向下；只移动 VPN 图标。",
+    "groupPath": [
+       "控件布局"
     ]
   },
   {
@@ -384,5 +429,3 @@ plugin.ui.push({type:"switch",key:"right_settings",title:"右上按钮打开设�
 plugin.settings = {};
 plugin.hooks = [];
 C17.define(plugin);
-
-

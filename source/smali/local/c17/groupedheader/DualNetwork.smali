@@ -1108,7 +1108,7 @@
 
     const/high16 p4, 0x3f800000    # 1.0f
 
-    invoke-virtual {p1, p3, p4}, Landroid/graphics/Canvas;->scale(FF)V
+    invoke-virtual {p1, p3, p3}, Landroid/graphics/Canvas;->scale(FF)V
 
     .line 157
     iget-object p3, p0, Llocal/c17/groupedheader/DualNetwork;->rows:[Llocal/c17/groupedheader/DualNetwork$Row;
@@ -1480,10 +1480,6 @@
     invoke-static {p1, v7}, Llocal/c17/groupedheader/HeaderLayout;->rowScale(FF)F
 
     move-result p2
-
-    sget v3, Llocal/c17/groupedheader/PanelGroups;->mobileScale:F
-
-    mul-float/2addr p2, v3
 
     iput p2, p0, Llocal/c17/groupedheader/DualNetwork;->firstScale:F
 

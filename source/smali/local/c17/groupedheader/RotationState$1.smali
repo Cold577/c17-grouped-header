@@ -35,6 +35,8 @@
 .method public onChange(Z)V
     .registers 4
 
+    :try_start_1629
+
     .line 24
     iget-object p1, p0, Llocal/c17/groupedheader/RotationState$1;->this$0:Llocal/c17/groupedheader/RotationState;
 
@@ -63,5 +65,18 @@
 
     invoke-interface {p0}, Ljava/lang/Runnable;->run()V
 
+    :try_end_1629
+    .catch Ljava/lang/RuntimeException; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/LinkageError; {:try_start_1629 .. :try_end_1629} :catch_1629
+    .catch Ljava/lang/AssertionError; {:try_start_1629 .. :try_end_1629} :catch_1629
+
     return-void
+
+    :catch_1629
+    move-exception v0
+
+    invoke-static {v0}, Llocal/c17/groupedheader/CrashGuard;->fault(Ljava/lang/Throwable;)V
+
+    return-void
+
 .end method

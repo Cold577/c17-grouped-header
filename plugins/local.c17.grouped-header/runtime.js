@@ -140,9 +140,9 @@ function HeaderStartupGuard(context) {
         ? Math.max(-48, Math.min(48, value)) : 0);
     }
     api.setControlLayout.invoke(null, [
-      scaled("mobile_scale"), shifted("mobile_offset"),
-      scaled("wifi_scale"), shifted("wifi_offset"),
-      scaled("vpn_scale"), shifted("vpn_offset")
+      scaled("mobile_scale"), shifted("mobile_offset"), shifted("mobile_offset_y"),
+      scaled("wifi_scale"), shifted("wifi_offset"), shifted("wifi_offset_y"),
+      scaled("vpn_scale"), shifted("vpn_offset"), shifted("vpn_offset_y")
     ]);
     var iconNames = ["mobile","wifi","vpn","battery","rotation","airplane","dnd","notification_block","silent","vibrate","alarm","nfc","location","bluetooth","display","performance","other"];
     var hidden = iconNames.filter(function(name){return state && state["show_icon_"+name] === false;});
