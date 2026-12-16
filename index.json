@@ -1,0 +1,25 @@
+{
+  "apiVersion": 2,
+  "changesUrl": "CHANGELOG.md",
+  "description": "Cold577 的 C17 扩展插件发布目录",
+  "name": "Cold577 C17 Plugins",
+  "plugins": [
+    {
+      "apiVersion": 2,
+      "author": "Cold577",
+      "capabilities": [
+        "runtime"
+      ],
+      "description": "控制中心顶部：单卡和双卡使用分档信号素材，首行保留蜂窝网络制式并追加 Wi-Fi 和 VPN；隐藏顶栏所有原生重叠残留；修复首次展开不绘制；勿扰使用月牙，响铃不显示，震动和静音使用各自图标；可单独定位圆形加号与电源菜单按钮，可切换宿主原生电池，并可自行关闭防崩保护。",
+      "file": "packages/local.c17.grouped-header-54.zip",
+      "id": "local.c17.grouped-header",
+      "name": "一键控制中心ios顶部布局还原",
+      "sha256": "f1132d52de2c6194cc800f9aef12a891ea014510ca56981c20e79561ff26158e",
+      "size": 115485,
+      "version": "1.6.31",
+      "versionCode": 54
+    }
+  ],
+  "readmeUrl": "README.md",
+  "schemaVersion": 1
+}
