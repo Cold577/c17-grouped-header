@@ -24,9 +24,13 @@
 
 .field private static final WHITE:Landroid/graphics/PorterDuffColorFilter;
 
-.field private static volatile hostBattery:Z
+.field static volatile hostBattery:Z
 
 .field static volatile hostBatteryActive:Z
+
+.field static volatile groupScale:F
+
+.field static volatile groupOffsetYDp:F
 
 .field private static volatile insetDp:I
 
@@ -67,6 +71,8 @@
 .field private final blocked:Ljava/lang/reflect/Method;
 
 .field private final buttons:Llocal/c17/groupedheader/HeaderButtons;
+
+.field private final hostBatteryTransform:Llocal/c17/groupedheader/NativeBatteryTransform;
 
 .field private final captures:Ljava/util/Map;
     .annotation system Ldalvik/annotation/Signature;
@@ -185,6 +191,8 @@
 
     sput v0, Llocal/c17/groupedheader/PanelGroups;->vpnScale:F
 
+    sput v0, Llocal/c17/groupedheader/PanelGroups;->groupScale:F
+
     return-void
 .end method
 
@@ -216,6 +224,12 @@
     invoke-direct {v0}, Llocal/c17/groupedheader/HeaderButtons;-><init>()V
 
     iput-object v0, p0, Llocal/c17/groupedheader/PanelGroups;->buttons:Llocal/c17/groupedheader/HeaderButtons;
+
+    new-instance v0, Llocal/c17/groupedheader/NativeBatteryTransform;
+
+    invoke-direct {v0}, Llocal/c17/groupedheader/NativeBatteryTransform;-><init>()V
+
+    iput-object v0, p0, Llocal/c17/groupedheader/PanelGroups;->hostBatteryTransform:Llocal/c17/groupedheader/NativeBatteryTransform;
 
     .line 54
     new-instance v0, Llocal/c17/groupedheader/HeaderModes;
@@ -637,6 +651,10 @@
 
     sput-boolean v0, Llocal/c17/groupedheader/PanelGroups;->hostBatteryActive:Z
 
+    iget-object v0, p0, Llocal/c17/groupedheader/PanelGroups;->hostBatteryTransform:Llocal/c17/groupedheader/NativeBatteryTransform;
+
+    invoke-virtual {v0}, Llocal/c17/groupedheader/NativeBatteryTransform;->restore()V
+
     new-instance p1, Ljava/util/ArrayList;
 
     iget-object v0, p0, Llocal/c17/groupedheader/PanelGroups;->opacity:Ljava/util/Map;
@@ -955,80 +973,6 @@
 
     if-eqz v1, :cond_status
 
-    sget-boolean v2, Llocal/c17/groupedheader/PanelGroups;->hostBattery:Z
-
-    if-eqz v2, :cond_hide_status
-
-    const/4 v2, 0x0
-
-    const-string v3, "batteryRemainingIcon"
-
-    invoke-static {v1, v3}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
-
-    move-result-object v2
-
-    if-nez v2, :find_battery_in_quick
-
-    goto :found_host_battery
-
-    :find_battery_in_quick
-    const-string v3, "quick_qs_status_icons"
-
-    invoke-static {p1, v3}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
-
-    move-result-object v3
-
-    if-nez v3, :find_battery_in_root
-
-    const-string v4, "batteryRemainingIcon"
-
-    invoke-static {v3, v4}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
-
-    move-result-object v2
-
-    if-nez v2, :find_battery_in_root
-
-    goto :found_host_battery
-
-    :find_battery_in_root
-    move-object v3, p1
-
-    const-string v4, "batteryRemainingIcon"
-
-    invoke-static {v3, v4}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
-
-    move-result-object v2
-
-    if-eqz v2, :cond_hide_status
-
-    :found_host_battery
-    instance-of v3, v1, Landroid/view/ViewGroup;
-
-    if-nez v3, :hide_status_view
-
-    check-cast v1, Landroid/view/ViewGroup;
-
-    invoke-direct {p0, v1, v2}, Llocal/c17/groupedheader/PanelGroups;->hideNativeIconsExcept(Landroid/view/ViewGroup;Landroid/view/View;)V
-
-    goto :mark_host_battery
-
-    :hide_status_view
-    iget-object v3, p0, Llocal/c17/groupedheader/PanelGroups;->wantedOpacity:Ljava/util/Map;
-
-    invoke-static {v0}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
-
-    move-result-object v4
-
-    invoke-interface {v3, v1, v4}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
-
-    :mark_host_battery
-    const/4 v2, 0x1
-
-    sput-boolean v2, Llocal/c17/groupedheader/PanelGroups;->hostBatteryActive:Z
-
-    goto :cond_status
-
-    :cond_hide_status
     iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups;->wantedOpacity:Ljava/util/Map;
 
     invoke-static {v0}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
@@ -1120,11 +1064,150 @@
     invoke-interface {v2, v1, v3}, Ljava/util/Map;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
     :cond_parent_done
+    sget-boolean v1, Llocal/c17/groupedheader/PanelGroups;->hostBattery:Z
+
+    if-eqz v1, :restore_host_transform
+
+    const-string v1, "quick_qs_status_icons"
+
+    invoke-static {p1, v1}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    if-eqz v1, :restore_host_transform
+
+    const-string v2, "batteryRemainingIcon"
+
+    invoke-static {v1, v2}, Llocal/c17/groupedheader/WifiSpacing;->find(Landroid/view/View;Ljava/lang/String;)Landroid/view/View;
+
+    move-result-object v1
+
+    if-eqz v1, :restore_host_transform
+
+    invoke-virtual {v1}, Landroid/view/View;->isShown()Z
+
+    move-result v2
+
+    if-eqz v2, :restore_host_transform
+
+    invoke-virtual {v1}, Landroid/view/View;->getWidth()I
+
+    move-result v2
+
+    if-lez v2, :restore_host_transform
+
+    invoke-virtual {v1}, Landroid/view/View;->getHeight()I
+
+    move-result v2
+
+    if-lez v2, :restore_host_transform
+
+    invoke-direct {p0, v1}, Llocal/c17/groupedheader/PanelGroups;->canShowNativeBattery(Landroid/view/View;)Z
+
+    move-result v2
+
+    if-eqz v2, :restore_host_transform
+
+    invoke-direct {p0, v1}, Llocal/c17/groupedheader/PanelGroups;->preserveNativeBattery(Landroid/view/View;)V
+
+    iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups;->hostBatteryTransform:Llocal/c17/groupedheader/NativeBatteryTransform;
+
+    sget v3, Llocal/c17/groupedheader/PanelGroups;->groupScale:F
+
+    sget v4, Llocal/c17/groupedheader/PanelGroups;->groupOffsetYDp:F
+
+    invoke-virtual {v2, v1, v3, v4}, Llocal/c17/groupedheader/NativeBatteryTransform;->apply(Landroid/view/View;FF)V
+
+    const/4 v1, 0x1
+
+    sput-boolean v1, Llocal/c17/groupedheader/PanelGroups;->hostBatteryActive:Z
+
+    return-void
+
+    :restore_host_transform
+    iget-object v1, p0, Llocal/c17/groupedheader/PanelGroups;->hostBatteryTransform:Llocal/c17/groupedheader/NativeBatteryTransform;
+
+    invoke-virtual {v1}, Llocal/c17/groupedheader/NativeBatteryTransform;->restore()V
+
     return-void
 .end method
 
-.method private hideNativeIconsExcept(Landroid/view/ViewGroup;Landroid/view/View;)V
+.method private canShowNativeBattery(Landroid/view/View;)Z
     .registers 8
+
+    move-object v0, p1
+
+    :loop
+    if-eqz v0, :visible
+
+    invoke-virtual {v0}, Landroid/view/View;->getVisibility()I
+
+    move-result v1
+
+    if-nez v1, :not_visible
+
+    const/4 v5, 0x0
+
+    invoke-virtual {v0}, Landroid/view/View;->getAlpha()F
+
+    move-result v1
+
+    cmpg-float v1, v1, v5
+
+    if-lez v1, :not_visible
+
+    invoke-virtual {v0}, Landroid/view/View;->getTransitionAlpha()F
+
+    move-result v1
+
+    iget-object v2, p0, Llocal/c17/groupedheader/PanelGroups;->opacity:Ljava/util/Map;
+
+    invoke-interface {v2, v0}, Ljava/util/Map;->get(Ljava/lang/Object;)Ljava/lang/Object;
+
+    move-result-object v2
+
+    check-cast v2, Llocal/c17/groupedheader/PanelGroups$Opacity;
+
+    if-eqz v2, :check_alpha
+
+    iget v3, v2, Llocal/c17/groupedheader/PanelGroups$Opacity;->applied:F
+
+    cmpl-float v3, v1, v3
+
+    if-nez v3, :check_alpha
+
+    iget v1, v2, Llocal/c17/groupedheader/PanelGroups$Opacity;->stock:F
+
+    :check_alpha
+    cmpg-float v1, v1, v5
+
+    if-lez v1, :not_visible
+
+    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v0
+
+    instance-of v1, v0, Landroid/view/View;
+
+    if-eqz v1, :visible
+
+    check-cast v0, Landroid/view/View;
+
+    goto :loop
+
+    :visible
+    const/4 v0, 0x1
+
+    return v0
+
+    :not_visible
+    const/4 v0, 0x0
+
+    return v0
+.end method
+
+.method private hideNativeIconsExcept(Landroid/view/ViewGroup;Landroid/view/View;)V
+    .registers 9
 
     if-eqz p1, :cond_30
 
@@ -1144,6 +1227,8 @@
     invoke-virtual {p1, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
 
     move-result-object v1
+
+    if-eq v1, p2, :cond_2a
 
     invoke-direct {p0, v1, p2}, Llocal/c17/groupedheader/PanelGroups;->isAncestorOf(Landroid/view/View;Landroid/view/View;)Z
 
@@ -1187,6 +1272,92 @@
     goto :goto_5
 
     :cond_30
+    return-void
+.end method
+
+.method private clearNativeBatteryTree(Landroid/view/View;)V
+    .registers 6
+
+    if-eqz p1, :done
+
+    iget-object v0, p0, Llocal/c17/groupedheader/PanelGroups;->wantedOpacity:Ljava/util/Map;
+
+    invoke-interface {v0, p1}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+
+    instance-of v0, p1, Landroid/view/ViewGroup;
+
+    if-eqz v0, :done
+
+    check-cast p1, Landroid/view/ViewGroup;
+
+    const/4 v0, 0x0
+
+    :loop
+    invoke-virtual {p1}, Landroid/view/ViewGroup;->getChildCount()I
+
+    move-result v1
+
+    if-ge v0, v1, :done
+
+    invoke-virtual {p1, v0}, Landroid/view/ViewGroup;->getChildAt(I)Landroid/view/View;
+
+    move-result-object v1
+
+    invoke-direct {p0, v1}, Llocal/c17/groupedheader/PanelGroups;->clearNativeBatteryTree(Landroid/view/View;)V
+
+    add-int/lit8 v0, v0, 0x1
+
+    goto :loop
+
+    :done
+    return-void
+.end method
+
+.method private preserveNativeBattery(Landroid/view/View;)V
+    .registers 7
+
+    invoke-direct {p0, p1}, Llocal/c17/groupedheader/PanelGroups;->clearNativeBatteryTree(Landroid/view/View;)V
+
+    move-object v0, p1
+
+    :loop
+    if-eqz v0, :done
+
+    iget-object v1, p0, Llocal/c17/groupedheader/PanelGroups;->wantedOpacity:Ljava/util/Map;
+
+    invoke-interface {v1, v0}, Ljava/util/Map;->containsKey(Ljava/lang/Object;)Z
+
+    move-result v2
+
+    if-eqz v2, :next_parent
+
+    instance-of v2, v0, Landroid/view/ViewGroup;
+
+    if-eqz v2, :remove_override
+
+    move-object v2, v0
+
+    check-cast v2, Landroid/view/ViewGroup;
+
+    invoke-direct {p0, v2, p1}, Llocal/c17/groupedheader/PanelGroups;->hideNativeIconsExcept(Landroid/view/ViewGroup;Landroid/view/View;)V
+
+    :remove_override
+    invoke-interface {v1, v0}, Ljava/util/Map;->remove(Ljava/lang/Object;)Ljava/lang/Object;
+
+    :next_parent
+    invoke-virtual {v0}, Landroid/view/View;->getParent()Landroid/view/ViewParent;
+
+    move-result-object v0
+
+    instance-of v2, v0, Landroid/view/View;
+
+    if-eqz v2, :done
+
+    check-cast v0, Landroid/view/View;
+
+    goto :loop
+
+    :done
     return-void
 .end method
 
@@ -1494,7 +1665,7 @@
     :loop
     instance-of v1, v0, Landroid/view/View;
 
-    if-eqz v1, :parent_view
+    if-nez v1, :parent_view
 
     goto :no_match
 
@@ -4690,6 +4861,22 @@
     move-result p0
 
     sput p0, Llocal/c17/groupedheader/PanelGroups;->insetDp:I
+
+    return-void
+.end method
+
+.method static setGroupTransform(FF)V
+    .registers 3
+
+    sput p0, Llocal/c17/groupedheader/PanelGroups;->groupScale:F
+
+    sput p1, Llocal/c17/groupedheader/PanelGroups;->groupOffsetYDp:F
+
+    sget v0, Llocal/c17/groupedheader/PanelGroups;->layoutRevision:I
+
+    add-int/lit8 v0, v0, 0x1
+
+    sput v0, Llocal/c17/groupedheader/PanelGroups;->layoutRevision:I
 
     return-void
 .end method

@@ -1504,8 +1504,54 @@
     return-void
 .end method
 
+.method private applyGroupTransform(Llocal/c17/groupedheader/PanelGroups$Frame;)V
+    .registers 7
+
+    iget v0, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->right:F
+
+    iget v1, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->scale:F
+
+    const/high16 v2, 0x41c00000    # 24.0f
+
+    mul-float/2addr v1, v2
+
+    sub-float/2addr v0, v1
+
+    invoke-virtual {p0, v0}, Llocal/c17/groupedheader/PanelGroups$Strip;->setPivotX(F)V
+
+    iget v0, p1, Llocal/c17/groupedheader/PanelGroups$Frame;->center:F
+
+    invoke-virtual {p0, v0}, Llocal/c17/groupedheader/PanelGroups$Strip;->setPivotY(F)V
+
+    sget v0, Llocal/c17/groupedheader/PanelGroups;->groupScale:F
+
+    invoke-virtual {p0, v0}, Llocal/c17/groupedheader/PanelGroups$Strip;->setScaleX(F)V
+
+    invoke-virtual {p0, v0}, Llocal/c17/groupedheader/PanelGroups$Strip;->setScaleY(F)V
+
+    invoke-virtual {p0}, Llocal/c17/groupedheader/PanelGroups$Strip;->getResources()Landroid/content/res/Resources;
+
+    move-result-object v0
+
+    invoke-virtual {v0}, Landroid/content/res/Resources;->getDisplayMetrics()Landroid/util/DisplayMetrics;
+
+    move-result-object v0
+
+    iget v0, v0, Landroid/util/DisplayMetrics;->density:F
+
+    sget v1, Llocal/c17/groupedheader/PanelGroups;->groupOffsetYDp:F
+
+    mul-float/2addr v0, v1
+
+    invoke-virtual {p0, v0}, Llocal/c17/groupedheader/PanelGroups$Strip;->setTranslationY(F)V
+
+    return-void
+.end method
+
 .method update(Llocal/c17/groupedheader/PanelGroups$Frame;)V
     .registers 16
+
+    invoke-direct {p0, p1}, Llocal/c17/groupedheader/PanelGroups$Strip;->applyGroupTransform(Llocal/c17/groupedheader/PanelGroups$Frame;)V
 
     sget v0, Llocal/c17/groupedheader/PanelGroups;->layoutRevision:I
 

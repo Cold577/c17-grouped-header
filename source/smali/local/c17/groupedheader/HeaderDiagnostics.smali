@@ -33,7 +33,7 @@
     .line 13
     new-instance p0, Ljava/lang/StringBuilder;
 
-    const-string v0, "\u63d2\u4ef6=1.6.18 Android="
+    const-string v0, "\u63d2\u4ef6=1.6.31 Android="
 
     invoke-direct {p0, v0}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
 
@@ -213,6 +213,22 @@
     sget-object v1, Llocal/c17/groupedheader/HeaderDiagnostics;->subscriptionError:Ljava/lang/String;
 
     invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    const-string v1, " \u5bbf\u4e3b\u7535\u6c60\u5f00\u5173="
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    sget-boolean v1, Llocal/c17/groupedheader/PanelGroups;->hostBattery:Z
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+
+    const-string v1, " \u5bbf\u4e3b\u7535\u6c60\u5df2\u63a5\u7ba1="
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
+
+    sget-boolean v1, Llocal/c17/groupedheader/PanelGroups;->hostBatteryActive:Z
+
+    invoke-virtual {v0, v1}, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
 
     invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 

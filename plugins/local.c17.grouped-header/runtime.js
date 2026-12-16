@@ -139,6 +139,7 @@ function HeaderStartupGuard(context) {
       return java.lang.Float.valueOf(typeof value === "number" && isFinite(value)
         ? Math.max(-48, Math.min(48, value)) : 0);
     }
+    api.setGroupTransform.invoke(null, [scaled("group_scale"), shifted("group_offset_y")]);
     api.setControlLayout.invoke(null, [
       scaled("mobile_scale"), shifted("mobile_offset"), shifted("mobile_offset_y"),
       scaled("wifi_scale"), shifted("wifi_offset"), shifted("wifi_offset_y"),

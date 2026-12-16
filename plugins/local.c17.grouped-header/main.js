@@ -1,8 +1,8 @@
 var plugin = {
   "id": "local.c17.grouped-header",
   "name": "一键控制中心ios顶部布局还原",
-  "version": "1.6.30",
-  "versionCode": 53,
+  "version": "1.6.31",
+  "versionCode": 54,
   "apiVersion": 2,
   "description": "控制中心顶部：单卡和双卡使用分档信号素材，首行保留蜂窝网络制式并追加 Wi-Fi 和 VPN；隐藏顶栏所有原生重叠残留；修复首次展开不绘制；勿扰使用月牙，响铃不显示，震动和静音使用各自图标；可单独定位圆形加号与电源菜单按钮，可切换宿主原生电池，并可自行关闭防崩保护。",
   "author": "Cold577",
@@ -69,7 +69,7 @@ plugin.ui = [
     "title": "电池恢复为宿主样式",
     "default": false,
     "section": "features",
-    "description": "开启后隐藏插件电池和百分比并恢复系统原生电池；关闭后继续使用插件白色电池。",
+    "description": "开启后恢复系统原生电池；无法显示原生电池时尽量回退插件电池。关闭后使用插件白色电池。",
     "groupPath": [
       "布局设置"
     ]
@@ -166,6 +166,36 @@ plugin.ui = [
     "default": "",
     "section": "features",
     "description": "替换“副号”文字；留空恢复默认。运营商文字仍由上面的卡 2 设置控制。",
+    "groupPath": [
+      "控件布局"
+    ]
+  },
+  {
+    "type": "slider",
+    "key": "group_scale",
+    "title": "顶栏整组大小",
+    "min": 50,
+    "max": 150,
+    "step": 5,
+    "unit": "%",
+    "default": 100,
+    "section": "features",
+    "description": "等比缩放顶栏整组，包括运营商、网络、电池、方向锁及第二排图标；顶部按钮单独设置。",
+    "groupPath": [
+      "控件布局"
+    ]
+  },
+  {
+    "type": "slider",
+    "key": "group_offset_y",
+    "title": "顶栏整组上下偏移",
+    "min": -48,
+    "max": 48,
+    "step": 1,
+    "unit": "dp",
+    "default": 0,
+    "section": "features",
+    "description": "负值向上，正值向下；整组一起移动，顶部按钮单独设置。",
     "groupPath": [
       "控件布局"
     ]

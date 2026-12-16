@@ -2266,6 +2266,14 @@
     return-void
 .end method
 
+.method public static setGroupTransform(FF)V
+    .registers 2
+
+    invoke-static {p0, p1}, Llocal/c17/groupedheader/PanelGroups;->setGroupTransform(FF)V
+
+    return-void
+.end method
+
 .method public static setSlotLabels(Ljava/lang/String;Ljava/lang/String;)V
     .registers 2
 
